@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         setFlash('success', 'Withdrawal ' . $action . '!');
     }
-    header("Location: /art-gallery/admin/withdrawals.php");
+    header("Location: /admin/withdrawals.php");
     exit;
 }
 

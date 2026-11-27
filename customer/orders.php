@@ -23,7 +23,7 @@ showFlash();
             <i class="bi bi-box-seam" style="font-size:3rem;color:var(--border)"></i>
             <h5 class="mt-3" style="font-family:var(--font-display);font-weight:400">No orders yet</h5>
             <p class="text-muted">Start exploring art you love.</p>
-            <a href="/art-gallery/gallery.php" class="btn btn-dark">Browse Gallery</a>
+            <a href="/gallery.php" class="btn btn-dark">Browse Gallery</a>
         </div></div>
         <?php else: ?>
         <div class="d-flex flex-column gap-3">
@@ -50,7 +50,7 @@ showFlash();
                             <?= date('M j, Y', strtotime($o['created_at'])) ?>
                         </div>
                         <div class="col-md-1">
-                            <a href="/art-gallery/customer/order-detail.php?id=<?= $o['id'] ?>" class="btn btn-icon btn-sm" title="View Details">
+                            <a href="/customer/order-detail.php?id=<?= $o['id'] ?>" class="btn btn-icon btn-sm" title="View Details">
                                 <i class="bi bi-eye"></i>
                             </a>
                         </div>

@@ -1,7 +1,7 @@
 <?php
 // TEMPORARY DEBUG PAGE — delete this file after fixing
 require_once __DIR__ . '/../includes/functions.php';
-requireRole('customer', '/art-gallery/login.php');
+requireRole('customer', '//login.php');
 
 $qrDir = __DIR__ . '/../uploads/qr/';
 

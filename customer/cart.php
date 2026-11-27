@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         setFlash('success', 'Cart cleared.');
     }
 
-    header("Location: /art-gallery/customer/cart.php");
+    header("Location: /customer/cart.php");
     exit;
 }
 
@@ -59,7 +59,7 @@ showFlash();
             <i class="bi bi-bag" style="font-size:3rem;color:var(--border)"></i>
             <h5 class="mt-3" style="font-family:var(--font-display);font-weight:400">Your cart is empty</h5>
             <p class="text-muted">Discover artworks you'll love.</p>
-            <a href="/art-gallery/gallery.php" class="btn btn-dark">Browse Gallery</a>
+            <a href="/gallery.php" class="btn btn-dark">Browse Gallery</a>
         </div></div>
         <?php else: ?>
         <div class="row g-4">
@@ -68,12 +68,12 @@ showFlash();
                     <div class="card-body p-0">
                         <?php foreach ($cartItems as $item): ?>
                         <div class="d-flex align-items-center gap-3 p-3 border-bottom">
-                            <a href="/art-gallery/artwork.php?id=<?= $item['artwork_id'] ?>">
+                            <a href="/artwork.php?id=<?= $item['artwork_id'] ?>">
                                 <img src="<?= artworkImage($item['image']) ?>"
                                      style="width:72px;height:72px;object-fit:cover;border-radius:var(--radius);flex-shrink:0;" alt="">
                             </a>
                             <div class="flex-grow-1">
-                                <a href="/art-gallery/artwork.php?id=<?= $item['artwork_id'] ?>" class="text-decoration-none">
+                                <a href="/artwork.php?id=<?= $item['artwork_id'] ?>" class="text-decoration-none">
                                     <div style="font-weight:500;color:var(--ink)"><?= sanitize($item['title']) ?></div>
                                 </a>
                                 <div style="font-size:.8rem;color:var(--ink-muted)">by <?= sanitize($item['artist_name']) ?></div>
@@ -101,7 +101,7 @@ showFlash();
                                 <i class="bi bi-trash me-1"></i>Clear Cart
                             </button>
                         </form>
-                        <a href="/art-gallery/gallery.php" class="btn btn-outline-dark btn-sm">
+                        <a href="/gallery.php" class="btn btn-outline-dark btn-sm">
                             <i class="bi bi-arrow-left me-1"></i>Continue Shopping
                         </a>
                     </div>
@@ -126,7 +126,7 @@ showFlash();
                             <strong>Total</strong>
                             <strong style="font-family:var(--font-display);font-size:1.3rem"><?= formatPrice($total) ?></strong>
                         </div>
-                        <a href="/art-gallery/customer/checkout.php" class="btn btn-dark w-100 py-2 mb-2">
+                        <a href="/customer/checkout.php" class="btn btn-dark w-100 py-2 mb-2">
                             <i class="bi bi-lock me-1"></i>Proceed to Checkout
                         </a>
                         <div class="text-center text-muted" style="font-size:.75rem">

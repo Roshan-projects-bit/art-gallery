@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
         @unlink(__DIR__ . '/../uploads/artworks/' . $toDelete['image']);
         setFlash('success', 'Artwork deleted.');
     }
-    header("Location: " . $_SERVER['PHP_SELF']);
+    header("Location: /" . $_SERVER['PHP_SELF']);
     exit;
 }
 

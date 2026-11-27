@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
 startSession();
-if (isLoggedIn()) { header("Location: /art-gallery/"); exit; }
+if (isLoggedIn()) { header("Location: /"); exit; }
 
 $error = '';
 $success = '';
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['user_role'] = $role;
                     $_SESSION['user_name'] = $name;
                     setFlash('success', "Welcome to ArtVault, $name!");
-                    header("Location: /art-gallery/" . ($role === 'artist' ? 'artist/' : 'customer/'));
+                    header("Location: /" . ($role === 'artist' ? 'artist/' : 'customer/'));
                     exit;
                 }
             } else {
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="/art-gallery/assets/css/main.css" rel="stylesheet">
+    <link href="/assets/css/main.css" rel="stylesheet">
 </head>
 <body>
 <div class="auth-wrapper py-4">
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="row justify-content-center">
             <div class="col-sm-10 col-md-8 col-lg-5">
                 <div class="text-center mb-4">
-                    <a href="/art-gallery/" style="font-family:var(--font-display);font-size:1.8rem;color:var(--ink);text-decoration:none;">
+                    <a href="/" style="font-family:var(--font-display);font-size:1.8rem;color:var(--ink);text-decoration:none;">
                         <span style="color:var(--gold)">◈</span> ArtVault
                     </a>
                 </div>
@@ -161,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <hr class="my-3">
                     <p class="text-center text-muted mb-0" style="font-size:.875rem">
-                        Already have an account? <a href="/art-gallery/login.php" style="color:var(--gold)">Sign in</a>
+                        Already have an account? <a href="/login.php" style="color:var(--gold)">Sign in</a>
                     </p>
                 </div>
             </div>

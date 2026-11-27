@@ -66,7 +66,7 @@ $categories = $conn->query("SELECT * FROM categories ORDER BY name")->fetch_all(
 
                     <div class="sidebar-heading">Categories</div>
                     <div class="d-flex flex-column gap-1 mb-4">
-                        <a href="/art-gallery/gallery.php<?= $search ? '?search='.$search : '' ?>" class="sidebar-nav-link <?= !$category ? 'active' : '' ?>">
+                        <a href="/gallery.php<?= $search ? '?search='.$search : '' ?>" class="sidebar-nav-link <?= !$category ? 'active' : '' ?>">
                             <i class="bi bi-grid-3x3-gap"></i> All Artworks
                         </a>
                         <?php foreach ($categories as $cat): ?>
@@ -98,7 +98,7 @@ $categories = $conn->query("SELECT * FROM categories ORDER BY name")->fetch_all(
                     </select>
 
                     <button type="submit" class="btn btn-dark btn-sm w-100">Apply Filters</button>
-                    <a href="/art-gallery/gallery.php" class="btn btn-outline-secondary btn-sm w-100 mt-2">Reset</a>
+                    <a href="/gallery.php" class="btn btn-outline-secondary btn-sm w-100 mt-2">Reset</a>
                 </form>
             </div>
         </div>
@@ -110,13 +110,13 @@ $categories = $conn->query("SELECT * FROM categories ORDER BY name")->fetch_all(
                 <i class="bi bi-search" style="font-size:3rem;color:var(--border)"></i>
                 <h4 class="mt-3" style="font-family:var(--font-display);font-weight:400">No artworks found</h4>
                 <p class="text-muted">Try adjusting your filters or search term.</p>
-                <a href="/art-gallery/gallery.php" class="btn btn-dark">Browse All</a>
+                <a href="/gallery.php" class="btn btn-dark">Browse All</a>
             </div>
             <?php else: ?>
             <div class="row g-4">
                 <?php foreach ($artworks as $art): ?>
                 <div class="col-sm-6 col-xl-4 fade-in-up">
-                    <div class="artwork-card h-100" onclick="location.href='/art-gallery/artwork.php?id=<?= $art['id'] ?>'">
+                    <div class="artwork-card h-100" onclick="location.href='//artwork.php?id=<?= $art['id'] ?>'">
                         <div class="artwork-card-img">
                             <img src="<?= artworkImage($art['image']) ?>" alt="<?= sanitize($art['title']) ?>" loading="lazy">
                             <?php if ($art['is_featured']): ?>
@@ -124,7 +124,7 @@ $categories = $conn->query("SELECT * FROM categories ORDER BY name")->fetch_all(
                             <?php endif; ?>
                             <div class="artwork-card-overlay">
                                 <div class="artwork-card-actions">
-                                    <a href="/art-gallery/artwork.php?id=<?= $art['id'] ?>" class="btn btn-icon" onclick="event.stopPropagation()">
+                                    <a href="/artwork.php?id=<?= $art['id'] ?>" class="btn btn-icon" onclick="event.stopPropagation()">
                                         <i class="bi bi-eye text-white"></i>
                                     </a>
                                     <?php if (isLoggedIn() && $_SESSION['user_role'] === 'customer'): ?>
@@ -159,7 +159,7 @@ $categories = $conn->query("SELECT * FROM categories ORDER BY name")->fetch_all(
 
             <!-- Pagination -->
             <div class="mt-5">
-                <?php echo paginate($total, $limit, $page, '/art-gallery/gallery.php'); ?>
+                <?php echo paginate($total, $limit, $page, '//gallery.php'); ?>
             </div>
             <?php endif; ?>
         </div>

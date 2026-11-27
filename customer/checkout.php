@@ -10,7 +10,7 @@ $cartItems = $conn->query("SELECT c.*, a.title, a.price, a.image, a.availability
 
 if (empty($cartItems)) {
     setFlash('error', 'Your cart is empty or items are no longer available.');
-    header("Location: " . dirname($_SERVER['PHP_SELF']) . "/cart.php");
+    header("Location: /" . dirname($_SERVER['PHP_SELF']) . "/cart.php");
     exit;
 }
 
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $conn->query("DELETE FROM cart WHERE user_id=$userId");
         setFlash('success', "✓ Payment successful via " . ucfirst($paymentMethod) . "! Ref: $paymentRef");
-        header("Location: " . dirname($_SERVER['PHP_SELF']) . "/orders.php");
+        header("Location: /" . dirname($_SERVER['PHP_SELF']) . "/orders.php");
         exit;
     }
 }

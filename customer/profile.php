@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($newPassword)) {
         if (!password_verify($currentPassword, $user['password'])) {
             setFlash('error', 'Current password incorrect.');
-            header("Location: /art-gallery/customer/profile.php"); exit;
+            header("Location: /customer/profile.php"); exit;
         }
         $hash = password_hash($newPassword, PASSWORD_DEFAULT);
         $stmt = $conn->prepare("UPDATE users SET password=? WHERE id=?");
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['user_name'] = $name;
 
     setFlash('success', 'Profile updated!');
-    header("Location: /art-gallery/customer/profile.php"); exit;
+    header("Location: /customer/profile.php"); exit;
 }
 
 $pageTitle = 'My Profile';

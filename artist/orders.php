@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['order_id'])) {
 
         setFlash('success', 'Order status updated to ' . ucfirst($newStatus));
     }
-    header("Location: /art-gallery/artist/orders.php");
+    header("Location: /artist/orders.php");
     exit;
 }
 

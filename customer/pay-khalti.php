@@ -12,12 +12,12 @@
  *   6. Callback page calls Khalti's /epayment/lookup/ to verify, then saves orders
  */
 require_once __DIR__ . '/../includes/functions.php';
-requireRole('customer', '/art-gallery/login.php');
+requireRole('customer', '//login.php');
 
 $checkout = $_SESSION['pending_checkout'] ?? null;
 if (!$checkout) {
     setFlash('error', 'Session expired. Please try again.');
-    header('Location: /art-gallery/customer/checkout.php');
+    header('Location: /customer/checkout.php');
     exit;
 }
 
@@ -29,7 +29,7 @@ $secretKey = getSetting('payment_khalti_secret') ?? 'test_secret_key_YOUR_KEY_HE
 // Khalti uses PAISA (1 NPR = 100 paisa)
 $amountPaisa = (int)round((float)$checkout['total'] * 100);
 $ref         = $checkout['ref'];
-$returnUrl   = 'https://' . $_SERVER['HTTP_HOST'] . '/art-gallery/customer/payment-callback.php?gateway=khalti';
+$returnUrl   = 'https://' . $_SERVER['HTTP_HOST'] . '/customer/payment-callback.php?gateway=khalti';
 
 // ── Initiate payment via Khalti server-side API ────────────────────────────
 // TEST:  https://a.khalti.com/api/v2/epayment/initiate/
@@ -39,7 +39,7 @@ $khaltiInitUrl = 'https://a.khalti.com/api/v2/epayment/initiate/';
 
 $payload = json_encode([
     'return_url'      => $returnUrl,
-    'website_url'     => 'https://' . $_SERVER['HTTP_HOST'] . '/art-gallery/',
+    'website_url'     => 'https://' . $_SERVER['HTTP_HOST'] . '//',
     'amount'          => $amountPaisa,
     'purchase_order_id'   => $ref,
     'purchase_order_name' => 'ArtVault Order ' . $ref,
@@ -68,7 +68,7 @@ curl_close($ch);
 if ($curlError || $httpStatus !== 200) {
     $errDetail = $curlError ?: "HTTP $httpStatus: $response";
     setFlash('error', 'Could not connect to Khalti. Please try again. (' . $errDetail . ')');
-    header('Location: /art-gallery/customer/checkout.php');
+    header('Location: /customer/checkout.php');
     exit;
 }
 
@@ -76,7 +76,7 @@ $data = json_decode($response, true);
 if (empty($data['payment_url']) || empty($data['pidx'])) {
     $msg = $data['detail'] ?? $data['error_key'] ?? 'Unexpected response from Khalti.';
     setFlash('error', 'Khalti error: ' . $msg);
-    header('Location: /art-gallery/customer/checkout.php');
+    header('Location: /customer/checkout.php');
     exit;
 }
 
@@ -84,5 +84,5 @@ if (empty($data['payment_url']) || empty($data['pidx'])) {
 $_SESSION['pending_checkout']['khalti_pidx'] = $data['pidx'];
 
 // Redirect customer to Khalti's hosted payment page
-header('Location: ' . $data['payment_url']);
+header('Location: /' . $data['payment_url']);
 exit;

@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/functions.php';
-requireRole('artist', '/art-gallery/login.php');
+requireRole('artist', '//login.php');
 $user = getCurrentUser();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -27,12 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($newPassword)) {
         if (!password_verify($currentPassword, $user['password'])) {
             setFlash('error', 'Current password is incorrect.');
-            header("Location: /art-gallery/artist/profile.php");
+            header("Location: /artist/profile.php");
             exit;
         }
         if (strlen($newPassword) < 8) {
             setFlash('error', 'New password must be at least 8 characters.');
-            header("Location: /art-gallery/artist/profile.php");
+            header("Location: /artist/profile.php");
             exit;
         }
         $hash = password_hash($newPassword, PASSWORD_DEFAULT);
@@ -44,19 +44,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt = $conn->prepare("UPDATE users SET name=?, bio=?, profile_image=?, social_instagram=?, social_twitter=?, social_website=? WHERE id=?");
     if (!$stmt) {
         setFlash('error', 'Database error: could not prepare update.');
-        header("Location: /art-gallery/artist/profile.php");
+        header("Location: /artist/profile.php");
         exit;
     }
     $stmt->bind_param("ssssssi", $name, $bio, $profileImage, $instagram, $twitter, $website, $user['id']);
     if (!$stmt->execute()) {
         setFlash('error', 'Could not save profile changes. Please try again.');
-        header("Location: /art-gallery/artist/profile.php");
+        header("Location: /artist/profile.php");
         exit;
     }
 
     $_SESSION['user_name'] = $name;
     setFlash('success', 'Profile updated successfully!');
-    header("Location: /art-gallery/artist/profile.php");
+    header("Location: /artist/profile.php");
     exit;
 }
 
@@ -93,7 +93,7 @@ showFlash();
                 <div class="card mt-3">
                     <div class="card-body">
                         <div class="sidebar-heading">Public Profile</div>
-                        <a href="/art-gallery/artist-profile.php?id=<?= $user['id'] ?>" target="_blank" class="btn btn-outline-dark btn-sm w-100">
+                        <a href="/artist-profile.php?id=<?= $user['id'] ?>" target="_blank" class="btn btn-outline-dark btn-sm w-100">
                             <i class="bi bi-box-arrow-up-right me-1"></i>View Public Profile
                         </a>
                     </div>

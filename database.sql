@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS artworks (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (artist_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (category_id) REFERENCES categories(id) ON SET NULL
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- ============================================
@@ -63,9 +63,9 @@ CREATE TABLE IF NOT EXISTS artworks (
 -- ============================================
 CREATE TABLE IF NOT EXISTS orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    customer_id INT NOT NULL,
-    artwork_id INT NOT NULL,
-    artist_id INT NOT NULL,
+    customer_id INT NULL,
+    artwork_id INT NULL,
+    artist_id INT NULL,
     status ENUM('pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'refunded') DEFAULT 'pending',
     total_price DECIMAL(10,2) NOT NULL,
     commission_amount DECIMAL(10,2) DEFAULT 0.00,
@@ -160,8 +160,8 @@ CREATE TABLE IF NOT EXISTS cart (
 -- ============================================
 CREATE TABLE IF NOT EXISTS transactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    order_id INT,
+    user_id INT NULL,
+    order_id INT NULL,
     amount DECIMAL(10,2) NOT NULL,
     type ENUM('sale', 'withdrawal', 'commission', 'refund') NOT NULL,
     status ENUM('pending', 'completed', 'failed') DEFAULT 'pending',
@@ -177,7 +177,7 @@ CREATE TABLE IF NOT EXISTS transactions (
 -- ============================================
 CREATE TABLE IF NOT EXISTS withdrawal_requests (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    artist_id INT NOT NULL,
+    artist_id INT NULL,
     amount DECIMAL(10,2) NOT NULL,
     payment_method VARCHAR(50) DEFAULT 'bank',
     account_details TEXT,
@@ -237,10 +237,12 @@ INSERT INTO settings (setting_key, setting_value) VALUES
 ('payment_esewa_secret', '8gBm/:&EnhH.1/q'),
 ('payment_khalti_key', 'test_public_key_YOUR_KEY_HERE'),
 ('payment_khalti_secret', 'test_secret_key_YOUR_KEY_HERE'),
-('artist_auto_approve', '0');
+('artist_auto_approve', '0') 
+ON DUPLICATE KEY UPDATE
+setting_value = VALUES(setting_value);
 
 -- Default categories
-INSERT INTO categories (name, slug, description) VALUES
+INSERT IGNORE INTO categories (name, slug, description) VALUES
 ('Painting', 'painting', 'Oil, acrylic, watercolor and other traditional paintings'),
 ('Digital Art', 'digital-art', 'Digitally created artworks and illustrations'),
 ('Photography', 'photography', 'Fine art photography and prints'),
@@ -251,15 +253,15 @@ INSERT INTO categories (name, slug, description) VALUES
 ('Portrait', 'portrait', 'Portrait and figurative artworks');
 
 -- Admin account (password: Admin@123)
-INSERT INTO users (name, email, password, role, status) VALUES
+INSERT IGNORE INTO users (name, email, password, role, status) VALUES
 ('Admin', 'admin@artgallery.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'active');
 
 -- Sample artist (password: Artist@123)
-INSERT INTO users (name, email, password, role, bio, status) VALUES
+INSERT IGNORE INTO users (name, email, password, role, bio, status) VALUES
 ('Aarav Sharma', 'artist@artgallery.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'artist', 'Contemporary Nepali artist specializing in mountain landscapes and abstract expressionism.', 'active');
 
 -- Sample customer (password: Customer@123)
-INSERT INTO users (name, email, password, role, status) VALUES
+INSERT IGNORE INTO users (name, email, password, role, status) VALUES
 ('Priya Thapa', 'customer@artgallery.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'customer', 'active');
 
 -- NOTE: Default test password for all accounts is 'password' (Laravel default hash shown above)

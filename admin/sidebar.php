@@ -14,23 +14,23 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     <?php
     $navSections = [
         'Overview' => [
-            ['href'=>'/art-gallery/admin/', 'icon'=>'bi-speedometer2', 'label'=>'Dashboard', 'page'=>'index.php'],
+            ['href'=>'/admin/', 'icon'=>'bi-speedometer2', 'label'=>'Dashboard', 'page'=>'index.php'],
         ],
         'Users' => [
-            ['href'=>'/art-gallery/admin/users.php', 'icon'=>'bi-people', 'label'=>'All Users', 'page'=>'users.php'],
+            ['href'=>'/admin/users.php', 'icon'=>'bi-people', 'label'=>'All Users', 'page'=>'users.php'],
         ],
         'Content' => [
-            ['href'=>'/art-gallery/admin/artworks.php', 'icon'=>'bi-images', 'label'=>'Artworks', 'page'=>'artworks.php'],
-            ['href'=>'/art-gallery/admin/categories.php', 'icon'=>'bi-tags', 'label'=>'Categories', 'page'=>'categories.php'],
+            ['href'=>'/admin/artworks.php', 'icon'=>'bi-images', 'label'=>'Artworks', 'page'=>'artworks.php'],
+            ['href'=>'/admin/categories.php', 'icon'=>'bi-tags', 'label'=>'Categories', 'page'=>'categories.php'],
         ],
         'Commerce' => [
-            ['href'=>'/art-gallery/admin/orders.php', 'icon'=>'bi-box-seam', 'label'=>'Orders', 'page'=>'orders.php'],
-            ['href'=>'/art-gallery/admin/withdrawals.php', 'icon'=>'bi-wallet2', 'label'=>'Withdrawals', 'page'=>'withdrawals.php'],
+            ['href'=>'/admin/orders.php', 'icon'=>'bi-box-seam', 'label'=>'Orders', 'page'=>'orders.php'],
+            ['href'=>'/admin/withdrawals.php', 'icon'=>'bi-wallet2', 'label'=>'Withdrawals', 'page'=>'withdrawals.php'],
         ],
         'System' => [
-            ['href'=>'/art-gallery/admin/settings.php', 'icon'=>'bi-gear', 'label'=>'Settings', 'page'=>'settings.php'],
-            ['href'=>'/art-gallery/', 'icon'=>'bi-globe', 'label'=>'View Site', 'page'=>''],
-            ['href'=>'/art-gallery/logout.php', 'icon'=>'bi-box-arrow-right', 'label'=>'Logout', 'page'=>''],
+            ['href'=>'/admin/settings.php', 'icon'=>'bi-gear', 'label'=>'Settings', 'page'=>'settings.php'],
+            ['href'=>'/', 'icon'=>'bi-globe', 'label'=>'View Site', 'page'=>''],
+            ['href'=>'/logout.php', 'icon'=>'bi-box-arrow-right', 'label'=>'Logout', 'page'=>''],
         ],
     ];
     foreach ($navSections as $section => $links):

@@ -42,7 +42,7 @@ $artists = $conn->query("SELECT u.*,
     <div class="row g-4">
         <?php foreach ($artists as $artist): ?>
         <div class="col-sm-6 col-lg-4 col-xl-3">
-            <a href="/art-gallery/artist-profile.php?id=<?= $artist['id'] ?>" class="text-decoration-none">
+            <a href="/artist-profile.php?id=<?= $artist['id'] ?>" class="text-decoration-none">
                 <div class="card text-center p-4 h-100 artwork-card">
                     <img src="<?= profileImage($artist['profile_image']) ?>"
                          style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--border);margin:0 auto 1rem;" alt="">

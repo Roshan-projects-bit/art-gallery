@@ -1,0 +1,33 @@
+services:
+  web:
+    build: .
+    container_name: art-gallery-web
+    ports:
+      - "9000:80"
+    environment:
+      DB_HOST: db
+      DB_USER: gallery_user
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: art_gallery
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    container_name: art-gallery-db
+    environment:
+      MYSQL_DATABASE: art_gallery
+      MYSQL_USER: gallery_user
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:

@@ -28,7 +28,7 @@ showFlash();
                 </h2>
                 <p class="text-muted mb-0" style="font-size:.875rem">Your art collection dashboard</p>
             </div>
-            <a href="/art-gallery/gallery.php" class="btn btn-dark">
+            <a href="/gallery.php" class="btn btn-dark">
                 <i class="bi bi-compass me-1"></i>Browse Gallery
             </a>
         </div>
@@ -68,10 +68,10 @@ showFlash();
         <!-- Quick actions -->
         <div class="row g-3 mb-4">
             <?php $actions = [
-                ['href'=>'/art-gallery/gallery.php', 'icon'=>'bi-compass', 'label'=>'Browse Art'],
-                ['href'=>'/art-gallery/customer/wishlist.php', 'icon'=>'bi-heart', 'label'=>'My Wishlist'],
-                ['href'=>'/art-gallery/customer/cart.php', 'icon'=>'bi-bag', 'label'=>'My Cart'],
-                ['href'=>'/art-gallery/customer/orders.php', 'icon'=>'bi-box-seam', 'label'=>'My Orders'],
+                ['href'=>'/gallery.php', 'icon'=>'bi-compass', 'label'=>'Browse Art'],
+                ['href'=>'/customer/wishlist.php', 'icon'=>'bi-heart', 'label'=>'My Wishlist'],
+                ['href'=>'/customer/cart.php', 'icon'=>'bi-bag', 'label'=>'My Cart'],
+                ['href'=>'/customer/orders.php', 'icon'=>'bi-box-seam', 'label'=>'My Orders'],
             ]; foreach ($actions as $a): ?>
             <div class="col-6 col-md-3">
                 <a href="<?= $a['href'] ?>" class="card text-center text-decoration-none p-3" style="transition:all var(--trans);display:block;">
@@ -86,12 +86,12 @@ showFlash();
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Recent Orders</span>
-                <a href="/art-gallery/customer/orders.php" class="btn btn-sm btn-outline-dark">View All</a>
+                <a href="/customer/orders.php" class="btn btn-sm btn-outline-dark">View All</a>
             </div>
             <?php if (empty($recentOrders)): ?>
             <div class="card-body text-center py-5 text-muted">
                 <i class="bi bi-bag" style="font-size:2.5rem;color:var(--border)"></i>
-                <p class="mt-2">No orders yet. <a href="/art-gallery/gallery.php" style="color:var(--gold)">Start exploring art!</a></p>
+                <p class="mt-2">No orders yet. <a href="/gallery.php" style="color:var(--gold)">Start exploring art!</a></p>
             </div>
             <?php else: ?>
             <div class="card-body p-0">
@@ -110,7 +110,7 @@ showFlash();
                         <td style="font-size:.875rem;font-weight:500"><?= formatPrice($o['total_price']) ?></td>
                         <td><span class="badge status-<?= $o['status'] ?>"><?= ucfirst($o['status']) ?></span></td>
                         <td style="font-size:.8rem;color:var(--ink-muted)"><?= date('M j', strtotime($o['created_at'])) ?></td>
-                        <td><a href="/art-gallery/customer/order-detail.php?id=<?= $o['id'] ?>" class="btn btn-icon btn-sm"><i class="bi bi-eye"></i></a></td>
+                        <td><a href="/customer/order-detail.php?id=<?= $o['id'] ?>" class="btn btn-icon btn-sm"><i class="bi bi-eye"></i></a></td>
                     </tr>
                     <?php endforeach; ?>
                     </tbody>

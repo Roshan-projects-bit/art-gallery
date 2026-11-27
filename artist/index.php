@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/functions.php';
-requireRole('artist', '/art-gallery/login.php');
+requireRole('artist', '//login.php');
 $user     = getCurrentUser();
 $artistId = (int)$user['id'];
 
@@ -62,7 +62,7 @@ showFlash();
                 </h2>
                 <p class="text-muted mb-0" style="font-size:.875rem">Here's what's happening with your art today.</p>
             </div>
-            <a href="/art-gallery/artist/upload-artwork.php" class="btn btn-dark">
+            <a href="/artist/upload-artwork.php" class="btn btn-dark">
                 <i class="bi bi-plus-lg me-1"></i>Upload Artwork
             </a>
         </div>
@@ -118,21 +118,21 @@ showFlash();
                 <div class="card h-100">
                     <div class="card-header">Quick Actions</div>
                     <div class="card-body d-flex flex-column gap-2">
-                        <a href="/art-gallery/artist/upload-artwork.php" class="btn btn-outline-dark text-start">
+                        <a href="/artist/upload-artwork.php" class="btn btn-outline-dark text-start">
                             <i class="bi bi-upload me-2"></i>Upload New Artwork
                         </a>
-                        <a href="/art-gallery/artist/orders.php" class="btn btn-outline-dark text-start d-flex justify-content-between">
+                        <a href="/artist/orders.php" class="btn btn-outline-dark text-start d-flex justify-content-between">
                             <span><i class="bi bi-box-seam me-2"></i>Pending Orders</span>
                             <?php if ($pendingOrders > 0): ?><span class="badge bg-danger"><?= $pendingOrders ?></span><?php endif; ?>
                         </a>
-                        <a href="/art-gallery/artist/offers.php" class="btn btn-outline-dark text-start d-flex justify-content-between">
+                        <a href="/artist/offers.php" class="btn btn-outline-dark text-start d-flex justify-content-between">
                             <span><i class="bi bi-chat-text me-2"></i>New Offers</span>
                             <?php if ($pendingOffers > 0): ?><span class="badge bg-warning text-dark"><?= $pendingOffers ?></span><?php endif; ?>
                         </a>
-                        <a href="/art-gallery/artist/earnings.php" class="btn btn-outline-dark text-start">
+                        <a href="/artist/earnings.php" class="btn btn-outline-dark text-start">
                             <i class="bi bi-wallet2 me-2"></i>Earnings & Withdrawal
                         </a>
-                        <a href="/art-gallery/artist/profile.php" class="btn btn-outline-dark text-start">
+                        <a href="/artist/profile.php" class="btn btn-outline-dark text-start">
                             <i class="bi bi-person me-2"></i>Edit Profile
                         </a>
                         <div class="border-top mt-auto pt-2">
@@ -147,7 +147,7 @@ showFlash();
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Recent Orders</span>
-                <a href="/art-gallery/artist/orders.php" class="btn btn-sm btn-outline-dark">View All</a>
+                <a href="/artist/orders.php" class="btn btn-sm btn-outline-dark">View All</a>
             </div>
             <div class="card-body p-0">
                 <?php if (empty($recentOrders)): ?>
@@ -179,13 +179,13 @@ showFlash();
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>My Artworks</span>
-                <a href="/art-gallery/artist/artworks.php" class="btn btn-sm btn-outline-dark">Manage All</a>
+                <a href="/artist/artworks.php" class="btn btn-sm btn-outline-dark">Manage All</a>
             </div>
             <div class="card-body">
                 <?php if (empty($myArtworks)): ?>
                 <div class="text-center py-4">
                     <i class="bi bi-image" style="font-size:3rem;color:var(--border)"></i>
-                    <p class="mt-2 text-muted">No artworks yet. <a href="/art-gallery/artist/upload-artwork.php">Upload your first!</a></p>
+                    <p class="mt-2 text-muted">No artworks yet. <a href="/artist/upload-artwork.php">Upload your first!</a></p>
                 </div>
                 <?php else: ?>
                 <div class="row g-3">

@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bind_param("issdisssi", $user['id'], $title, $description, $price, $categoryId, $filename, $mediaType, $availability, $autoApprove);
             if ($stmt->execute()) {
                 setFlash('success', 'Artwork uploaded! ' . ($autoApprove ? 'It\'s now live.' : 'Pending admin approval.'));
-                header("Location: /art-gallery/artist/artworks.php");
+                header("Location: /artist/artworks.php");
                 exit;
             }
             $error = 'Failed to save artwork.';
@@ -46,7 +46,7 @@ showFlash();
     <?php include __DIR__ . '/sidebar.php'; ?>
     <div class="dash-main">
         <div class="d-flex align-items-center gap-3 mb-4">
-            <a href="/art-gallery/artist/artworks.php" class="btn btn-icon"><i class="bi bi-arrow-left"></i></a>
+            <a href="/artist/artworks.php" class="btn btn-icon"><i class="bi bi-arrow-left"></i></a>
             <div>
                 <h2 style="font-family:var(--font-display);font-size:1.6rem;font-weight:400;margin-bottom:0">Upload Artwork</h2>
             </div>
@@ -127,7 +127,7 @@ showFlash();
                                 <button type="submit" class="btn btn-dark px-4">
                                     <i class="bi bi-upload me-2"></i>Upload Artwork
                                 </button>
-                                <a href="/art-gallery/artist/artworks.php" class="btn btn-outline-secondary">Cancel</a>
+                                <a href="/artist/artworks.php" class="btn btn-outline-secondary">Cancel</a>
                             </div>
                         </div>
                     </div>

@@ -16,7 +16,7 @@ $stmt->bind_param("ii", $orderId, $user['id']);
 $stmt->execute();
 $order = $stmt->get_result()->fetch_assoc();
 
-if (!$order) { header("Location: /art-gallery/customer/orders.php"); exit; }
+if (!$order) { header("Location: /customer/orders.php"); exit; }
 
 $pageTitle = 'Order #' . $orderId;
 require_once __DIR__ . '/../includes/header.php';
@@ -28,13 +28,13 @@ showFlash();
     <div class="dash-main">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div class="d-flex align-items-center gap-3">
-                <a href="/art-gallery/customer/orders.php" class="btn btn-icon"><i class="bi bi-arrow-left"></i></a>
+                <a href="/customer/orders.php" class="btn btn-icon"><i class="bi bi-arrow-left"></i></a>
                 <div>
                     <h2 style="font-family:var(--font-display);font-size:1.4rem;font-weight:400;margin-bottom:0">Order #<?= $orderId ?></h2>
                     <div style="font-size:.8rem;color:var(--ink-muted)"><?= date('F j, Y \a\t g:i A', strtotime($order['created_at'])) ?></div>
                 </div>
             </div>
-            <a href="/art-gallery/customer/invoice.php?id=<?= $orderId ?>" target="_blank" class="btn btn-outline-dark btn-sm">
+            <a href="/customer/invoice.php?id=<?= $orderId ?>" target="_blank" class="btn btn-outline-dark btn-sm">
                 <i class="bi bi-file-earmark-pdf me-1"></i>Download Invoice
             </a>
         </div>
@@ -167,7 +167,7 @@ showFlash();
                             <?= ucfirst($order['status']) ?>
                         </span>
                         <div class="mt-3">
-                            <a href="/art-gallery/artwork.php?id=<?= $order['artwork_id'] ?>" class="btn btn-outline-dark btn-sm w-100">
+                            <a href="/artwork.php?id=<?= $order['artwork_id'] ?>" class="btn btn-outline-dark btn-sm w-100">
                                 <i class="bi bi-eye me-1"></i>View Artwork
                             </a>
                         </div>

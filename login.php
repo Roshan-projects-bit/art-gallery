@@ -4,7 +4,7 @@ startSession();
 
 if (isLoggedIn()) {
     $role = $_SESSION['user_role'];
-    header("Location: /art-gallery/" . ($role === 'admin' ? 'admin/' : ($role === 'artist' ? 'artist/' : 'customer/')));
+    header("Location: /" . ($role === 'admin' ? 'admin/' : ($role === 'artist' ? 'artist/' : 'customer/')));
     exit;
 }
 
@@ -32,8 +32,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_name'] = $user['name'];
 
                 setFlash('success', 'Welcome back, ' . $user['name'] . '!');
-                $redirect = $_GET['redirect'] ?? '/art-gallery/' . ($user['role'] === 'admin' ? 'admin/' : ($user['role'] === 'artist' ? 'artist/' : 'customer/'));
-                header("Location: $redirect");
+
+                $redirect = $_GET['redirect'] ?? (
+                    $user['role'] === 'admin' ? '/admin/' :
+                    ($user['role'] === 'artist' ? '/artist/' : '/customer/')
+                );
+
+                header("Location: " . $redirect);
                 exit;
             }
         } else {
@@ -53,7 +58,7 @@ $pageTitle = 'Sign In';
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="/art-gallery/assets/css/main.css" rel="stylesheet">
+    <link href="/assets/css/main.css" rel="stylesheet">
 </head>
 <body>
 <div class="auth-wrapper">
@@ -62,7 +67,7 @@ $pageTitle = 'Sign In';
             <div class="col-sm-10 col-md-8 col-lg-5">
 
                 <div class="text-center mb-4">
-                    <a href="/art-gallery/" style="font-family:var(--font-display);font-size:1.8rem;color:var(--ink);text-decoration:none;">
+                    <a href="/" style="font-family:var(--font-display);font-size:1.8rem;color:var(--ink);text-decoration:none;">
                         <span style="color:var(--gold)">◈</span> ArtVault
                     </a>
                 </div>
@@ -97,7 +102,7 @@ $pageTitle = 'Sign In';
 
                     <hr class="my-3">
                     <p class="text-center text-muted mb-0" style="font-size:.875rem">
-                        No account? <a href="/art-gallery/register.php" style="color:var(--gold)">Create one free</a>
+                        No account? <a href="/register.php" style="color:var(--gold)">Create one free</a>
                     </p>
                 </div>
             </div>

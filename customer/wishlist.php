@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_artwork_id']))
     $stmt->bind_param("ii", $userId, $artId);
     $stmt->execute();
     setFlash('success', 'Removed from wishlist.');
-    header("Location: /art-gallery/customer/wishlist.php");
+    header("Location: /customer/wishlist.php");
     exit;
 }
 
@@ -36,14 +36,14 @@ showFlash();
             <i class="bi bi-heart" style="font-size:3rem;color:var(--border)"></i>
             <h5 class="mt-3" style="font-family:var(--font-display);font-weight:400">Your wishlist is empty</h5>
             <p class="text-muted">Save artworks you love to revisit later.</p>
-            <a href="/art-gallery/gallery.php" class="btn btn-dark">Browse Gallery</a>
+            <a href="/gallery.php" class="btn btn-dark">Browse Gallery</a>
         </div></div>
         <?php else: ?>
         <div class="row g-4">
             <?php foreach ($wishlist as $item): ?>
             <div class="col-sm-6 col-lg-4">
                 <div class="artwork-card h-100">
-                    <div class="artwork-card-img" onclick="location.href='/art-gallery/artwork.php?id=<?= $item['artwork_id'] ?>'">
+                    <div class="artwork-card-img" onclick="location.href='//artwork.php?id=<?= $item['artwork_id'] ?>'">
                         <img src="<?= artworkImage($item['image']) ?>" alt="<?= sanitize($item['title']) ?>" loading="lazy">
                         <?php if ($item['availability'] !== 'available'): ?>
                         <span class="artwork-badge sold">Sold</span>
@@ -60,7 +60,7 @@ showFlash();
                         </div>
                         <div class="d-flex gap-2 mt-3">
                             <?php if ($item['availability'] === 'available'): ?>
-                            <form method="POST" action="/art-gallery/customer/cart.php" class="flex-grow-1">
+                            <form method="POST" action="/customer/cart.php" class="flex-grow-1">
                                 <input type="hidden" name="add_artwork_id" value="<?= $item['artwork_id'] ?>">
                                 <input type="hidden" name="post_action" value="add_to_cart">
                                 <button type="submit" class="btn btn-dark btn-sm w-100">

@@ -46,12 +46,12 @@ showFlash();
             <?php if ($pendingArtists > 0 || $pendingArtworks > 0): ?>
             <div class="d-flex gap-2">
                 <?php if ($pendingArtists > 0): ?>
-                <a href="/art-gallery/admin/users.php?filter=pending" class="btn btn-sm btn-warning">
+                <a href="/admin/users.php?filter=pending" class="btn btn-sm btn-warning">
                     <i class="bi bi-person-check me-1"></i><?= $pendingArtists ?> Pending Artists
                 </a>
                 <?php endif; ?>
                 <?php if ($pendingArtworks > 0): ?>
-                <a href="/art-gallery/admin/artworks.php?filter=pending" class="btn btn-sm btn-warning">
+                <a href="/admin/artworks.php?filter=pending" class="btn btn-sm btn-warning">
                     <i class="bi bi-image me-1"></i><?= $pendingArtworks ?> Pending Artworks
                 </a>
                 <?php endif; ?>
@@ -130,23 +130,23 @@ showFlash();
                 <div class="card h-100">
                     <div class="card-header">Quick Actions</div>
                     <div class="card-body d-flex flex-column gap-2">
-                        <a href="/art-gallery/admin/users.php" class="btn btn-outline-dark text-start">
+                        <a href="/admin/users.php" class="btn btn-outline-dark text-start">
                             <i class="bi bi-people me-2"></i>Manage Users
                         </a>
-                        <a href="/art-gallery/admin/artworks.php" class="btn btn-outline-dark text-start">
+                        <a href="/admin/artworks.php" class="btn btn-outline-dark text-start">
                             <i class="bi bi-images me-2"></i>Moderate Artworks
                         </a>
-                        <a href="/art-gallery/admin/orders.php" class="btn btn-outline-dark text-start">
+                        <a href="/admin/orders.php" class="btn btn-outline-dark text-start">
                             <i class="bi bi-box-seam me-2"></i>View All Orders
                         </a>
-                        <a href="/art-gallery/admin/withdrawals.php" class="btn btn-outline-dark text-start d-flex justify-content-between">
+                        <a href="/admin/withdrawals.php" class="btn btn-outline-dark text-start d-flex justify-content-between">
                             <span><i class="bi bi-wallet2 me-2"></i>Process Withdrawals</span>
                             <?php if ($pendingWithdrawals): ?><span class="badge bg-danger"><?= $pendingWithdrawals ?></span><?php endif; ?>
                         </a>
-                        <a href="/art-gallery/admin/categories.php" class="btn btn-outline-dark text-start">
+                        <a href="/admin/categories.php" class="btn btn-outline-dark text-start">
                             <i class="bi bi-tags me-2"></i>Manage Categories
                         </a>
-                        <a href="/art-gallery/admin/settings.php" class="btn btn-outline-dark text-start">
+                        <a href="/admin/settings.php" class="btn btn-outline-dark text-start">
                             <i class="bi bi-gear me-2"></i>System Settings
                         </a>
                     </div>
@@ -160,7 +160,7 @@ showFlash();
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <span>Recent Users</span>
-                        <a href="/art-gallery/admin/users.php" class="btn btn-sm btn-outline-dark">All Users</a>
+                        <a href="/admin/users.php" class="btn btn-sm btn-outline-dark">All Users</a>
                     </div>
                     <div class="card-body p-0">
                         <table class="table table-hover mb-0">
@@ -189,7 +189,7 @@ showFlash();
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <span>Recent Orders</span>
-                        <a href="/art-gallery/admin/orders.php" class="btn btn-sm btn-outline-dark">All Orders</a>
+                        <a href="/admin/orders.php" class="btn btn-sm btn-outline-dark">All Orders</a>
                     </div>
                     <div class="card-body p-0">
                         <table class="table table-hover mb-0">

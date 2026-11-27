@@ -34,7 +34,7 @@ Ensure the `uploads/` folder is writable (chmod 755 on Linux/Mac).
 On Windows with XAMPP this is automatic.
 
 ### Step 6 — Launch
-Open browser → http://localhost/art-gallery/
+Open browser → http://localhost//
 
 ---
 

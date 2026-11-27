@@ -31,7 +31,7 @@ function noCacheHeaders() {
     header("Expires: Sat, 01 Jan 2000 00:00:00 GMT");
 }
 
-function requireLogin($redirect = '/art-gallery/login.php') {
+function requireLogin($redirect = '//login.php') {
     noCacheHeaders();
     if (!isLoggedIn()) {
         header("Location: $redirect");
@@ -39,7 +39,7 @@ function requireLogin($redirect = '/art-gallery/login.php') {
     }
 }
 
-function requireRole($role, $redirect = '/art-gallery/index.php') {
+function requireRole($role, $redirect = '//index.php') {
     requireLogin();
     if ($_SESSION['user_role'] !== $role) {
         header("Location: $redirect");
@@ -139,14 +139,14 @@ function truncate($text, $length = 100) {
 }
 
 function artworkImage($filename, $folder = 'artworks') {
-    $path = "/art-gallery/uploads/{$folder}/{$filename}";
-    return $filename && file_exists($_SERVER['DOCUMENT_ROOT'] . $path) ? $path : '/art-gallery/assets/img/placeholder.jpg';
+    $path = "//uploads/{$folder}/{$filename}";
+    return $filename && file_exists($_SERVER['DOCUMENT_ROOT'] . $path) ? $path : '//assets/img/placeholder.jpg';
 }
 
 function profileImage($filename) {
-    $path = "/art-gallery/uploads/profiles/{$filename}";
+    $path = "//uploads/profiles/{$filename}";
     return $filename && $filename !== 'default-avatar.png' && file_exists($_SERVER['DOCUMENT_ROOT'] . $path)
-        ? $path : '/art-gallery/assets/img/default-avatar.png';
+        ? $path : '//assets/img/default-avatar.png';
 }
 
 // ─── Artwork queries ──────────────────────────────────────────────────

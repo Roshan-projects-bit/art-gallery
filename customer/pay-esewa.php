@@ -10,12 +10,12 @@
  *   4. eSewa redirects back to payment-callback.php?gateway=esewa with a base64 response
  */
 require_once __DIR__ . '/../includes/functions.php';
-requireRole('customer', '/art-gallery/login.php');
+requireRole('customer', '//login.php');
 
 $checkout = $_SESSION['pending_checkout'] ?? null;
 if (!$checkout) {
     setFlash('error', 'Session expired. Please try again.');
-    header('Location: /art-gallery/customer/checkout.php');
+    header('Location: /customer/checkout.php');
     exit;
 }
 
@@ -32,7 +32,7 @@ $deliveryCharge = '0';
 $totalAmount = $amount;  // no extra charges on top
 $transactionUuid = $checkout['ref'];
 
-$baseUrl     = 'https://' . $_SERVER['HTTP_HOST'] . '/art-gallery';
+$baseUrl     = 'https://' . $_SERVER['HTTP_HOST'] . '/';
 $successUrl  = $baseUrl . '/customer/payment-callback.php?gateway=esewa';
 $failureUrl  = $baseUrl . '/customer/payment-callback.php?gateway=esewa&status=failed';
 

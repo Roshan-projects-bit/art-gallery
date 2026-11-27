@@ -17,26 +17,26 @@
                 <div class="col-lg-2 col-6">
                     <h6 class="footer-heading">Explore</h6>
                     <ul class="list-unstyled footer-links">
-                        <li><a href="/art-gallery/gallery.php">All Artworks</a></li>
-                        <li><a href="/art-gallery/artists.php">Artists</a></li>
-                        <li><a href="/art-gallery/gallery.php?category=painting">Painting</a></li>
-                        <li><a href="/art-gallery/gallery.php?category=digital-art">Digital Art</a></li>
+                        <li><a href="/gallery.php">All Artworks</a></li>
+                        <li><a href="/artists.php">Artists</a></li>
+                        <li><a href="/gallery.php?category=painting">Painting</a></li>
+                        <li><a href="/gallery.php?category=digital-art">Digital Art</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-2 col-6">
                     <h6 class="footer-heading">Account</h6>
                     <ul class="list-unstyled footer-links">
                         <?php if (!isLoggedIn()): ?>
-                        <li><a href="/art-gallery/login.php">Sign In</a></li>
-                        <li><a href="/art-gallery/register.php">Register</a></li>
+                        <li><a href="/login.php">Sign In</a></li>
+                        <li><a href="/register.php">Register</a></li>
                         <?php elseif (isset($currentUser) && $currentUser['role'] === 'artist'): ?>
-                        <li><a href="/art-gallery/artist/">Dashboard</a></li>
-                        <li><a href="/art-gallery/artist/profile.php">My Profile</a></li>
+                        <li><a href="/artist/">Dashboard</a></li>
+                        <li><a href="/artist/profile.php">My Profile</a></li>
                         <?php elseif (isset($currentUser) && $currentUser['role'] === 'admin'): ?>
-                        <li><a href="/art-gallery/admin/">Admin Panel</a></li>
+                        <li><a href="/admin/">Admin Panel</a></li>
                         <?php else: ?>
-                        <li><a href="/art-gallery/customer/">Dashboard</a></li>
-                        <li><a href="/art-gallery/customer/orders.php">My Orders</a></li>
+                        <li><a href="/customer/">Dashboard</a></li>
+                        <li><a href="/customer/orders.php">My Orders</a></li>
                         <?php endif; ?>
                     </ul>
                 </div>
@@ -58,7 +58,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="/art-gallery/assets/js/main.js"></script>
+    <script src="/assets/js/main.js"></script>
     <?php if (isset($extraJs)) echo $extraJs; ?>
 </body>
 </html>

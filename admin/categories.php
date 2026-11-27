@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         setFlash('success', 'Category deleted.');
     }
 
-    header("Location: /art-gallery/admin/categories.php");
+    header("Location: /admin/categories.php");
     exit;
 }
 

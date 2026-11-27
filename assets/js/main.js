@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (confirm_msg && !confirm(confirm_msg)) return;
 
             try {
-                const res = await fetch('/art-gallery/api/action.php', {
+                const res = await fetch('//api/action.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ action, id })

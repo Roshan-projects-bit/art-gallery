@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['withdraw_amount'])) {
         $stmt->execute();
         setFlash('success', 'Withdrawal request submitted! Admin will process within 2-3 business days.');
     }
-    header("Location: /art-gallery/artist/earnings.php");
+    header("Location: /artist/earnings.php");
     exit;
 }
 

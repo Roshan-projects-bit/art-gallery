@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/functions.php';
-requireRole('customer', '/art-gallery/login.php');
+requireRole('customer', '//login.php');
 $user   = getCurrentUser();
 $userId = $user['id'];
 
@@ -10,7 +10,7 @@ $amount        = (float)($_GET['amount']  ?? 0);
 
 if (!$paymentRef || $amount <= 0) {
     setFlash('error', 'Invalid payment session.');
-    header('Location: /art-gallery/customer/orders.php');
+    header('Location: /customer/orders.php');
     exit;
 }
 
@@ -23,7 +23,7 @@ $stmt->execute();
 $orderRow = $stmt->get_result()->fetch_assoc();
 if (!$orderRow) {
     setFlash('error', 'Order not found or already paid.');
-    header('Location: /art-gallery/customer/orders.php');
+    header('Location: /customer/orders.php');
     exit;
 }
 
@@ -33,7 +33,7 @@ function findQrFile($method) {
     foreach (['png','jpg','jpeg','PNG','JPG','JPEG'] as $ext) {
         $file = $dir . $method . '_personal.' . $ext;
         if (file_exists($file)) {
-            return '/art-gallery/uploads/qr/' . $method . '_personal.' . $ext;
+            return '//uploads/qr/' . $method . '_personal.' . $ext;
         }
     }
     return null;
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'confi
     }
 
     setFlash('success', "Payment confirmed! Your order ref is {$paymentRef}. We'll process it shortly.");
-    header('Location: /art-gallery/customer/orders.php');
+    header('Location: /customer/orders.php');
     exit;
 }
 
@@ -89,7 +89,7 @@ showFlash();
     <div class="dash-main">
 
         <div class="d-flex align-items-center gap-3 mb-4">
-            <a href="/art-gallery/customer/orders.php" class="btn btn-icon">
+            <a href="/customer/orders.php" class="btn btn-icon">
                 <i class="bi bi-arrow-left"></i>
             </a>
             <h2 style="font-family:var(--font-display);font-size:1.6rem;font-weight:400;margin-bottom:0">
@@ -223,7 +223,7 @@ showFlash();
                         <i class="bi bi-check-circle me-2"></i>I Have Completed the Payment
                     </button>
                 </form>
-                <a href="/art-gallery/customer/orders.php"
+                <a href="/customer/orders.php"
                    class="btn btn-outline-secondary w-100 mb-3">
                     Pay Later — View My Orders
                 </a>

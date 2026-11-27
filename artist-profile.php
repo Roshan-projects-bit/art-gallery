@@ -8,7 +8,7 @@ $stmt->bind_param("i", $artistId);
 $stmt->execute();
 $artist = $stmt->get_result()->fetch_assoc();
 
-if (!$artist) { header("Location: /art-gallery/artists.php"); exit; }
+if (!$artist) { header("Location: /artists.php"); exit; }
 
 $artworks   = getArtworks(['artist_id' => $artistId], 12, 0);
 $totalLikes = $conn->query("SELECT COALESCE(SUM(likes_count),0) as l FROM artworks WHERE artist_id=$artistId AND is_approved=1")->fetch_assoc()['l'];
@@ -77,13 +77,13 @@ $avgRating  = (float)$conn->query("SELECT AVG(r.rating) as a FROM reviews r JOIN
     <div class="row g-4">
         <?php foreach ($artworks as $art): ?>
         <div class="col-sm-6 col-lg-4">
-            <div class="artwork-card h-100" onclick="location.href='/art-gallery/artwork.php?id=<?= $art['id'] ?>'">
+            <div class="artwork-card h-100" onclick="location.href='//artwork.php?id=<?= $art['id'] ?>'">
                 <div class="artwork-card-img">
                     <img src="<?= artworkImage($art['image']) ?>" alt="<?= sanitize($art['title']) ?>" loading="lazy">
                     <?php if ($art['availability']==='sold'): ?><span class="artwork-badge sold">Sold</span><?php endif; ?>
                     <div class="artwork-card-overlay">
                         <div class="artwork-card-actions">
-                            <a href="/art-gallery/artwork.php?id=<?= $art['id'] ?>" class="btn btn-icon" onclick="event.stopPropagation()">
+                            <a href="/artwork.php?id=<?= $art['id'] ?>" class="btn btn-icon" onclick="event.stopPropagation()">
                                 <i class="bi bi-eye text-white"></i>
                             </a>
                         </div>

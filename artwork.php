@@ -6,7 +6,7 @@ $id = (int)($_GET['id'] ?? 0);
 $art = getArtwork($id);
 
 if (!$art || (!$art['is_approved'] && (!isLoggedIn() || $_SESSION['user_role'] !== 'admin'))) {
-    header("Location: /art-gallery/gallery.php");
+    header("Location: /gallery.php");
     exit;
 }
 
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isLoggedIn()) {
         $stmt->bind_param("iiissi", $id, $currentUser['id'], $rating, $comment, $rating, $comment);
         $stmt->execute();
         setFlash('success', 'Review submitted!');
-        header("Location: /art-gallery/artwork.php?id=$id#reviews");
+        header("Location: /artwork.php?id=$id#reviews");
         exit;
     }
 
@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isLoggedIn()) {
             $stmt->bind_param("iis", $id, $currentUser['id'], $text);
             $stmt->execute();
             setFlash('success', 'Comment added!');
-            header("Location: /art-gallery/artwork.php?id=$id#comments");
+            header("Location: /artwork.php?id=$id#comments");
             exit;
         }
     }
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isLoggedIn()) {
             $stmt->execute();
             setFlash('success', 'Offer sent to the artist!');
         }
-        header("Location: /art-gallery/artwork.php?id=$id");
+        header("Location: /artwork.php?id=$id");
         exit;
     }
 }
@@ -87,10 +87,10 @@ showFlash();
     <!-- Breadcrumb -->
     <nav class="mb-4">
         <ol class="breadcrumb" style="font-size:.8rem;">
-            <li class="breadcrumb-item"><a href="/art-gallery/">Home</a></li>
-            <li class="breadcrumb-item"><a href="/art-gallery/gallery.php">Gallery</a></li>
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a href="/gallery.php">Gallery</a></li>
             <?php if ($art['category_name']): ?>
-            <li class="breadcrumb-item"><a href="/art-gallery/gallery.php?category=<?= $art['category_slug'] ?>"><?= sanitize($art['category_name']) ?></a></li>
+            <li class="breadcrumb-item"><a href="/gallery.php?category=<?= $art['category_slug'] ?>"><?= sanitize($art['category_name']) ?></a></li>
             <?php endif; ?>
             <li class="breadcrumb-item active"><?= sanitize($art['title']) ?></li>
         </ol>
@@ -125,7 +125,7 @@ showFlash();
             </h1>
 
             <!-- Artist -->
-            <a href="/art-gallery/artist-profile.php?id=<?= $art['artist_id'] ?>" class="d-flex align-items-center gap-2 mb-4 text-decoration-none">
+            <a href="/artist-profile.php?id=<?= $art['artist_id'] ?>" class="d-flex align-items-center gap-2 mb-4 text-decoration-none">
                 <img src="<?= profileImage($art['artist_avatar']) ?>" class="avatar-sm" alt="">
                 <div>
                     <div style="font-size:.85rem;font-weight:500;color:var(--ink)"><?= sanitize($art['artist_name']) ?></div>
@@ -156,7 +156,7 @@ showFlash();
             <?php if ($art['availability'] === 'available'): ?>
             <div class="d-flex flex-column gap-2 mb-4">
                 <?php if ($currentUser && $currentUser['role'] === 'customer'): ?>
-                <form method="POST" action="/art-gallery/customer/cart.php">
+                <form method="POST" action="/customer/cart.php">
                     <input type="hidden" name="add_artwork_id" value="<?= $id ?>">
                     <button type="submit" name="post_action" value="add_to_cart" class="btn btn-dark w-100 py-2">
                         <i class="bi bi-bag-plus me-2"></i>Add to Cart
@@ -199,11 +199,11 @@ showFlash();
                     </div>
                 </div>
                 <?php elseif (!$currentUser): ?>
-                <a href="/art-gallery/login.php?redirect=<?= urlencode('/art-gallery/artwork.php?id='.$id) ?>" class="btn btn-dark w-100 py-2">
+                <a href="/login.php?redirect=<?= urlencode('//artwork.php?id='.$id) ?>" class="btn btn-dark w-100 py-2">
                     <i class="bi bi-person-circle me-2"></i>Sign In to Purchase
                 </a>
                 <?php elseif ($currentUser['id'] === $art['artist_id']): ?>
-                <a href="/art-gallery/artist/edit-artwork.php?id=<?= $id ?>" class="btn btn-outline-dark w-100">
+                <a href="/artist/edit-artwork.php?id=<?= $id ?>" class="btn btn-outline-dark w-100">
                     <i class="bi bi-pencil me-2"></i>Edit Artwork
                 </a>
                 <?php endif; ?>
@@ -213,8 +213,8 @@ showFlash();
             <!-- Share -->
             <div class="d-flex align-items-center gap-2 pt-3 border-top">
                 <span style="font-size:.75rem;color:var(--ink-muted);font-weight:600;letter-spacing:.05em">SHARE</span>
-                <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode('http://localhost/art-gallery/artwork.php?id='.$id) ?>" target="_blank" class="btn-icon"><i class="bi bi-facebook"></i></a>
-                <a href="https://twitter.com/intent/tweet?url=<?= urlencode('http://localhost/art-gallery/artwork.php?id='.$id) ?>" target="_blank" class="btn-icon"><i class="bi bi-twitter-x"></i></a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode('http://localhost//artwork.php?id='.$id) ?>" target="_blank" class="btn-icon"><i class="bi bi-facebook"></i></a>
+                <a href="https://twitter.com/intent/tweet?url=<?= urlencode('http://localhost//artwork.php?id='.$id) ?>" target="_blank" class="btn-icon"><i class="bi bi-twitter-x"></i></a>
                 <button onclick="navigator.clipboard.writeText(location.href);this.innerHTML='<i class=\'bi bi-check2\'></i>'" class="btn-icon"><i class="bi bi-link-45deg"></i></button>
             </div>
         </div>
@@ -314,7 +314,7 @@ showFlash();
         <div class="row g-4">
             <?php foreach (array_slice(array_values($related), 0, 4) as $r): ?>
             <div class="col-sm-6 col-lg-3">
-                <div class="artwork-card" onclick="location.href='/art-gallery/artwork.php?id=<?= $r['id'] ?>'">
+                <div class="artwork-card" onclick="location.href='//artwork.php?id=<?= $r['id'] ?>'">
                     <div class="artwork-card-img"><img src="<?= artworkImage($r['image']) ?>" alt="" loading="lazy"></div>
                     <div class="artwork-card-body">
                         <div class="artwork-title"><?= sanitize($r['title']) ?></div>

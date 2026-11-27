@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             break;
     }
-    header("Location: /art-gallery/admin/artworks.php");
+    header("Location: /admin/artworks.php");
     exit;
 }
 
@@ -132,7 +132,7 @@ showFlash();
                             <?php else: ?>
                             <button name="action" value="unfeature" class="btn btn-sm btn-outline-secondary" style="font-size:.75rem;padding:.25rem .6rem;">Unfeature</button>
                             <?php endif; ?>
-                            <a href="/art-gallery/artwork.php?id=<?= $art['id'] ?>" class="btn btn-sm btn-icon" title="View"><i class="bi bi-eye"></i></a>
+                            <a href="/artwork.php?id=<?= $art['id'] ?>" class="btn btn-sm btn-icon" title="View"><i class="bi bi-eye"></i></a>
                         </form>
                         <form method="POST" onsubmit="return confirm('Delete this artwork permanently? This cannot be undone.')">
                             <input type="hidden" name="artwork_id" value="<?= $art['id'] ?>">

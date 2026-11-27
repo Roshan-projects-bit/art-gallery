@@ -33,7 +33,7 @@ $totalSales    = $conn->query("SELECT COUNT(*) as c FROM orders WHERE status='de
                     <h1 class="hero-title">Discover <em>Art</em> that Speaks to You</h1>
                     <p class="hero-subtitle">Handpicked artworks from Nepal's most talented contemporary artists. Original pieces, limited editions, and commissioned works.</p>
                     <div class="d-flex gap-3 flex-wrap">
-                        <a href="/art-gallery/gallery.php" class="btn btn-gold btn-lg px-4">
+                        <a href="/gallery.php" class="btn btn-gold btn-lg px-4">
                             <i class="bi bi-compass me-2"></i>Explore Gallery
                         </a>
                     </div>
@@ -75,9 +75,9 @@ $totalSales    = $conn->query("SELECT COUNT(*) as c FROM orders WHERE status='de
 <section class="py-5 bg-white border-bottom">
     <div class="container">
         <div class="d-flex gap-2 flex-wrap justify-content-center">
-            <a href="/art-gallery/gallery.php" class="category-pill active">All Art</a>
+            <a href="/gallery.php" class="category-pill active">All Art</a>
             <?php foreach ($categories as $cat): ?>
-            <a href="/art-gallery/gallery.php?category=<?= $cat['slug'] ?>" class="category-pill">
+            <a href="/gallery.php?category=<?= $cat['slug'] ?>" class="category-pill">
                 <?= sanitize($cat['name']) ?>
             </a>
             <?php endforeach; ?>
@@ -93,13 +93,13 @@ $totalSales    = $conn->query("SELECT COUNT(*) as c FROM orders WHERE status='de
                 <div class="section-label">Curated Selection</div>
                 <h2 class="section-title">Featured <em>Artworks</em></h2>
             </div>
-            <a href="/art-gallery/gallery.php" class="btn btn-outline-dark btn-sm">View All <i class="bi bi-arrow-right ms-1"></i></a>
+            <a href="/gallery.php" class="btn btn-outline-dark btn-sm">View All <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
 
         <div class="row g-4">
             <?php foreach ($featuredArtworks as $art): ?>
             <div class="col-md-6 col-lg-4">
-                <div class="artwork-card h-100" onclick="location.href='/art-gallery/artwork.php?id=<?= $art['id'] ?>'">
+                <div class="artwork-card h-100" onclick="location.href='//artwork.php?id=<?= $art['id'] ?>'">
                     <div class="artwork-card-img">
                         <img src="<?= artworkImage($art['image']) ?>" alt="<?= sanitize($art['title']) ?>" loading="lazy">
                         <?php if ($art['is_featured']): ?>
@@ -109,7 +109,7 @@ $totalSales    = $conn->query("SELECT COUNT(*) as c FROM orders WHERE status='de
                         <?php endif; ?>
                         <div class="artwork-card-overlay">
                             <div class="artwork-card-actions">
-                                <a href="/art-gallery/artwork.php?id=<?= $art['id'] ?>" class="btn btn-icon btn-sm" onclick="event.stopPropagation()" title="View">
+                                <a href="/artwork.php?id=<?= $art['id'] ?>" class="btn btn-icon btn-sm" onclick="event.stopPropagation()" title="View">
                                     <i class="bi bi-eye text-white"></i>
                                 </a>
                                 <?php if (isLoggedIn() && $_SESSION['user_role'] === 'customer'): ?>
@@ -177,12 +177,12 @@ $totalSales    = $conn->query("SELECT COUNT(*) as c FROM orders WHERE status='de
                 <div class="section-label">Meet the Creators</div>
                 <h2 class="section-title">Featured <em>Artists</em></h2>
             </div>
-            <a href="/art-gallery/artists.php" class="btn btn-outline-dark btn-sm">All Artists <i class="bi bi-arrow-right ms-1"></i></a>
+            <a href="/artists.php" class="btn btn-outline-dark btn-sm">All Artists <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
         <div class="row g-4">
             <?php foreach ($artists as $artist): ?>
             <div class="col-md-6 col-lg-4 col-xl-2">
-                <a href="/art-gallery/artist-profile.php?id=<?= $artist['id'] ?>" class="text-decoration-none">
+                <a href="/artist-profile.php?id=<?= $artist['id'] ?>" class="text-decoration-none">
                     <div class="artist-card">
                         <img src="<?= profileImage($artist['profile_image']) ?>" alt="" class="artist-card-avatar">
                         <div class="artist-card-name"><?= sanitize($artist['name']) ?></div>

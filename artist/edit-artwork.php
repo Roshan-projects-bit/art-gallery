@@ -9,7 +9,7 @@ $stmt->bind_param("ii", $artId, $user['id']);
 $stmt->execute();
 $art = $stmt->get_result()->fetch_assoc();
 
-if (!$art) { header("Location: /art-gallery/artist/artworks.php"); exit; }
+if (!$art) { header("Location: /artist/artworks.php"); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title       = sanitize($_POST['title'] ?? '');
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute();
 
     setFlash('success', 'Artwork updated!');
-    header("Location: /art-gallery/artist/artworks.php");
+    header("Location: /artist/artworks.php");
     exit;
 }
 
@@ -47,7 +47,7 @@ showFlash();
     <?php include __DIR__ . '/sidebar.php'; ?>
     <div class="dash-main">
         <div class="d-flex align-items-center gap-3 mb-4">
-            <a href="/art-gallery/artist/artworks.php" class="btn btn-icon"><i class="bi bi-arrow-left"></i></a>
+            <a href="/artist/artworks.php" class="btn btn-icon"><i class="bi bi-arrow-left"></i></a>
             <h2 style="font-family:var(--font-display);font-size:1.6rem;font-weight:400;margin-bottom:0">Edit Artwork</h2>
         </div>
 
@@ -112,7 +112,7 @@ showFlash();
                             </div>
                             <div class="d-flex gap-2">
                                 <button type="submit" class="btn btn-dark px-4">Save Changes</button>
-                                <a href="/art-gallery/artist/artworks.php" class="btn btn-outline-secondary">Cancel</a>
+                                <a href="/artist/artworks.php" class="btn btn-outline-secondary">Cancel</a>
                             </div>
                         </div>
                     </div>

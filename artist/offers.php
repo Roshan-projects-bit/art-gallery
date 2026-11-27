@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['offer_id'])) {
         $stmt->execute();
         setFlash('success', 'Offer ' . $action . '.');
     }
-    header("Location: /art-gallery/artist/offers.php");
+    header("Location: /artist/offers.php");
     exit;
 }
 

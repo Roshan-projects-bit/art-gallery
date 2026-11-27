@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     setFlash('success', 'Settings saved!');
-    header("Location: /art-gallery/admin/settings.php");
+    header("Location: /admin/settings.php");
     exit;
 }
 

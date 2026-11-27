@@ -16,7 +16,7 @@ $stmt->bind_param("ii", $orderId, $user['id']);
 $stmt->execute();
 $order = $stmt->get_result()->fetch_assoc();
 
-if (!$order) { header("Location: /art-gallery/customer/orders.php"); exit; }
+if (!$order) { header("Location: /customer/orders.php"); exit; }
 
 $siteName = getSetting('site_name') ?? 'ArtVault';
 $currency = getSetting('currency') ?? 'NPR';
@@ -65,7 +65,7 @@ $currency = getSetting('currency') ?? 'NPR';
     <button onclick="window.print()" style="background:#0d0d0d;color:white;border:none;padding:.6rem 1.5rem;border-radius:6px;cursor:pointer;font-size:.875rem;">
         🖨 Print / Save as PDF
     </button>
-    <a href="/art-gallery/customer/order-detail.php?id=<?= $orderId ?>"
+    <a href="/customer/order-detail.php?id=<?= $orderId ?>"
        style="margin-left:.75rem;color:#888;font-size:.85rem;text-decoration:none;">← Back to Order</a>
 </div>
 

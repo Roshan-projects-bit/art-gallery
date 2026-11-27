@@ -8,7 +8,7 @@
  * Khalti → GET ?gateway=khalti&pidx=<token>&status=Completed|...
  */
 require_once __DIR__ . '/../includes/functions.php';
-requireRole('customer', '/art-gallery/login.php');
+requireRole('customer', '//login.php');
 
 $gateway  = sanitize($_GET['gateway'] ?? '');
 $checkout = $_SESSION['pending_checkout'] ?? null;
@@ -52,7 +52,7 @@ if ($gateway === 'esewa') {
 
     if (empty($rawData) || !$checkout) {
         setFlash('error', 'Payment verification failed — missing data.');
-        header('Location: /art-gallery/customer/checkout.php');
+        header('Location: /customer/checkout.php');
         exit;
     }
 
@@ -72,14 +72,14 @@ if ($gateway === 'esewa') {
     // 1. Check status
     if (strtoupper($status) !== 'COMPLETE') {
         setFlash('error', 'eSewa payment was not completed (status: ' . $status . ').');
-        header('Location: /art-gallery/customer/orders.php');
+        header('Location: /customer/orders.php');
         exit;
     }
 
     // 2. Verify transaction UUID matches our order ref
     if ($transactionUuid !== ($checkout['ref'] ?? '')) {
         setFlash('error', 'Payment verification failed — order reference mismatch.');
-        header('Location: /art-gallery/customer/checkout.php');
+        header('Location: /customer/checkout.php');
         exit;
     }
 
@@ -90,14 +90,14 @@ if ($gateway === 'esewa') {
 
     if (!hash_equals($expectedSig, $returnedSig)) {
         setFlash('error', 'Payment signature verification failed. Please contact support.');
-        header('Location: /art-gallery/customer/orders.php');
+        header('Location: /customer/orders.php');
         exit;
     }
 
     // 4. All good — save orders
     saveOrders($conn, $checkout, $_SESSION['user_id'], 'esewa', $transactionUuid);
     setFlash('success', "Payment successful via eSewa! Ref: {$transactionUuid}");
-    header('Location: /art-gallery/customer/orders.php');
+    header('Location: /customer/orders.php');
     exit;
 }
 
@@ -111,14 +111,14 @@ if ($gateway === 'khalti') {
 
     if (empty($pidx) || !$checkout) {
         setFlash('error', 'Payment verification failed — missing token.');
-        header('Location: /art-gallery/customer/checkout.php');
+        header('Location: /customer/checkout.php');
         exit;
     }
 
     // 1. Verify pidx matches what we stored at initiation
     if ($pidx !== ($checkout['khalti_pidx'] ?? '')) {
         setFlash('error', 'Payment token mismatch. Please try again.');
-        header('Location: /art-gallery/customer/checkout.php');
+        header('Location: /customer/checkout.php');
         exit;
     }
 
@@ -144,7 +144,7 @@ if ($gateway === 'khalti') {
 
     if ($httpStatus !== 200) {
         setFlash('error', 'Could not verify Khalti payment. Please contact support.');
-        header('Location: /art-gallery/customer/orders.php');
+        header('Location: /customer/orders.php');
         exit;
     }
 
@@ -156,31 +156,31 @@ if ($gateway === 'khalti') {
     // 3. Confirm status is Completed and amounts match
     if ($khaltiStatus !== 'Completed') {
         setFlash('error', "Khalti payment not completed (status: {$khaltiStatus}).");
-        header('Location: /art-gallery/customer/orders.php');
+        header('Location: /customer/orders.php');
         exit;
     }
 
     $expectedPaisa = (int)round((float)$checkout['total'] * 100);
     if ($paidAmount < $expectedPaisa) {
         setFlash('error', 'Payment amount mismatch. Please contact support.');
-        header('Location: /art-gallery/customer/orders.php');
+        header('Location: /customer/orders.php');
         exit;
     }
 
     if ($orderId !== $checkout['ref']) {
         setFlash('error', 'Order reference mismatch. Please contact support.');
-        header('Location: /art-gallery/customer/orders.php');
+        header('Location: /customer/orders.php');
         exit;
     }
 
     // 4. All good — save orders
     saveOrders($conn, $checkout, $_SESSION['user_id'], 'khalti', $orderId);
     setFlash('success', "Payment successful via Khalti! Ref: {$orderId}");
-    header('Location: /art-gallery/customer/orders.php');
+    header('Location: /customer/orders.php');
     exit;
 }
 
 // Unknown gateway
 setFlash('error', 'Unknown payment gateway.');
-header('Location: /art-gallery/customer/checkout.php');
+header('Location: /customer/checkout.php');
 exit;
