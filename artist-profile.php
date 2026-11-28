@@ -77,7 +77,7 @@ $avgRating  = (float)$conn->query("SELECT AVG(r.rating) as a FROM reviews r JOIN
     <div class="row g-4">
         <?php foreach ($artworks as $art): ?>
         <div class="col-sm-6 col-lg-4">
-            <div class="artwork-card h-100" onclick="location.href='//artwork.php?id=<?= $art['id'] ?>'">
+            <div class="artwork-card h-100" onclick="location.href='/artwork.php?id=<?= $art['id'] ?>'">
                 <div class="artwork-card-img">
                     <img src="<?= artworkImage($art['image']) ?>" alt="<?= sanitize($art['title']) ?>" loading="lazy">
                     <?php if ($art['availability']==='sold'): ?><span class="artwork-badge sold">Sold</span><?php endif; ?>

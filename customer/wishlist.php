@@ -43,7 +43,7 @@ showFlash();
             <?php foreach ($wishlist as $item): ?>
             <div class="col-sm-6 col-lg-4">
                 <div class="artwork-card h-100">
-                    <div class="artwork-card-img" onclick="location.href='//artwork.php?id=<?= $item['artwork_id'] ?>'">
+                    <div class="artwork-card-img" onclick="location.href='/artwork.php?id=<?= $item['artwork_id'] ?>'">
                         <img src="<?= artworkImage($item['image']) ?>" alt="<?= sanitize($item['title']) ?>" loading="lazy">
                         <?php if ($item['availability'] !== 'available'): ?>
                         <span class="artwork-badge sold">Sold</span>

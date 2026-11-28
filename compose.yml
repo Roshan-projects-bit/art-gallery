@@ -1,7 +1,8 @@
 services:
   web:
-    build: .
-    container_name: art-gallery-web
+    #build: . ----run this 2 line before creating imaged
+    #container_name: art-gallery-web   
+    image: roshandockerdesktop/art-gallery:1.0  #after image is created use this other comment it
     ports:
       - "9000:80"
     environment:

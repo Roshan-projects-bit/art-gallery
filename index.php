@@ -99,7 +99,7 @@ $totalSales    = $conn->query("SELECT COUNT(*) as c FROM orders WHERE status='de
         <div class="row g-4">
             <?php foreach ($featuredArtworks as $art): ?>
             <div class="col-md-6 col-lg-4">
-                <div class="artwork-card h-100" onclick="location.href='//artwork.php?id=<?= $art['id'] ?>'">
+                <div class="artwork-card h-100" onclick="location.href='/artwork.php?id=<?= $art['id'] ?>'">
                     <div class="artwork-card-img">
                         <img src="<?= artworkImage($art['image']) ?>" alt="<?= sanitize($art['title']) ?>" loading="lazy">
                         <?php if ($art['is_featured']): ?>

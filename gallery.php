@@ -116,7 +116,7 @@ $categories = $conn->query("SELECT * FROM categories ORDER BY name")->fetch_all(
             <div class="row g-4">
                 <?php foreach ($artworks as $art): ?>
                 <div class="col-sm-6 col-xl-4 fade-in-up">
-                    <div class="artwork-card h-100" onclick="location.href='//artwork.php?id=<?= $art['id'] ?>'">
+                    <div class="artwork-card h-100" onclick="location.href='/artwork.php?id=<?= $art['id'] ?>'">
                         <div class="artwork-card-img">
                             <img src="<?= artworkImage($art['image']) ?>" alt="<?= sanitize($art['title']) ?>" loading="lazy">
                             <?php if ($art['is_featured']): ?>

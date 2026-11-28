@@ -199,7 +199,7 @@ showFlash();
                     </div>
                 </div>
                 <?php elseif (!$currentUser): ?>
-                <a href="/login.php?redirect=<?= urlencode('//artwork.php?id='.$id) ?>" class="btn btn-dark w-100 py-2">
+                <a href="/login.php?redirect=<?= urlencode('/artwork.php?id='.$id) ?>" class="btn btn-dark w-100 py-2">
                     <i class="bi bi-person-circle me-2"></i>Sign In to Purchase
                 </a>
                 <?php elseif ($currentUser['id'] === $art['artist_id']): ?>
@@ -213,8 +213,8 @@ showFlash();
             <!-- Share -->
             <div class="d-flex align-items-center gap-2 pt-3 border-top">
                 <span style="font-size:.75rem;color:var(--ink-muted);font-weight:600;letter-spacing:.05em">SHARE</span>
-                <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode('http://localhost//artwork.php?id='.$id) ?>" target="_blank" class="btn-icon"><i class="bi bi-facebook"></i></a>
-                <a href="https://twitter.com/intent/tweet?url=<?= urlencode('http://localhost//artwork.php?id='.$id) ?>" target="_blank" class="btn-icon"><i class="bi bi-twitter-x"></i></a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode('http://localhost/artwork.php?id='.$id) ?>" target="_blank" class="btn-icon"><i class="bi bi-facebook"></i></a>
+                <a href="https://twitter.com/intent/tweet?url=<?= urlencode('http://localhost/artwork.php?id='.$id) ?>" target="_blank" class="btn-icon"><i class="bi bi-twitter-x"></i></a>
                 <button onclick="navigator.clipboard.writeText(location.href);this.innerHTML='<i class=\'bi bi-check2\'></i>'" class="btn-icon"><i class="bi bi-link-45deg"></i></button>
             </div>
         </div>
@@ -314,7 +314,7 @@ showFlash();
         <div class="row g-4">
             <?php foreach (array_slice(array_values($related), 0, 4) as $r): ?>
             <div class="col-sm-6 col-lg-3">
-                <div class="artwork-card" onclick="location.href='//artwork.php?id=<?= $r['id'] ?>'">
+                <div class="artwork-card" onclick="location.href='/artwork.php?id=<?= $r['id'] ?>'">
                     <div class="artwork-card-img"><img src="<?= artworkImage($r['image']) ?>" alt="" loading="lazy"></div>
                     <div class="artwork-card-body">
                         <div class="artwork-title"><?= sanitize($r['title']) ?></div>

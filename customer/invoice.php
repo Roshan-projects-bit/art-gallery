@@ -109,7 +109,7 @@ $currency = getSetting('currency') ?? 'NPR';
         </div>
 
         <div class="artwork-row">
-            <img src="<?= 'http://' . $_SERVER['HTTP_HOST'] . artworkImage($order['artwork_image']) ?>" alt="">
+            <img src="<?= htmlspecialchars(artworkImage($order['artwork_image'])) ?>" alt="">
             <div class="artwork-info">
                 <h4><?= sanitize($order['artwork_title']) ?></h4>
                 <p>Original artwork by <?= sanitize($order['artist_name']) ?></p>
