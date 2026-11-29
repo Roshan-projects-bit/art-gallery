@@ -22,30 +22,28 @@ pipeline {
             steps {
                 withCredentials([
                     usernamePassword(
-                        credentialsId: 'dockerhub-new',
+                        credentialsId: 'dockerhub-pat',
                         usernameVariable: 'DOCKER_USER',
                         passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
-                    powershell '''
-                        $ErrorActionPreference = "Stop"
+                    bat '''
+                        @echo off
+                        echo Logging in to Docker Hub...
 
-                        Write-Host "Logging in to Docker Hub..."
-                        Write-Host "Docker username: $env:DOCKER_USER"
+                        echo %DOCKER_PASS% | docker login --username "%DOCKER_USER%" --password-stdin
 
-                        $env:DOCKER_PASS | docker login `
-                            --username $env:DOCKER_USER `
-                            --password-stdin
+                        if errorlevel 1 (
+                            echo Docker Hub authentication failed!
+                            exit /b 1
+                        )
 
-                        if ($LASTEXITCODE -ne 0) {
-                            throw "Docker Hub authentication failed. Check Jenkins credentials."
-                        }
-
-                        Write-Host "Docker Hub login successful!"
+                        echo Docker Hub login successful!
                     '''
                 }
             }
         }
+
 
     }
 }
