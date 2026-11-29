@@ -17,7 +17,6 @@ pipeline {
                 bat 'docker build -t roshandockerdesktop/art-gallery:1.0 .'
             }
         }
-
         stage('Push to Docker Hub') {
             steps {
                 withCredentials([
@@ -28,9 +27,14 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        @echo off
-                        echo Logging in to Docker Hub...
-                        docker login -u "%DOCKER_USER%" --password-stdin < nul
+                    @echo off
+                    echo Logging in to Docker Hub...
+                    echo %DOCKER_TOKEN% | docker login -u "%DOCKER_USER%" --password-stdin
+                    if errorlevel 1 exit /b 1
+
+                    echo Pushing Docker image...
+                    docker push roshandockerdesktop/art-gallery:1.0
+                    if errorlevel 1 exit /b 1
                     '''
                 }
             }
