@@ -3,6 +3,10 @@ pipeline {
         label 'docker'
     }
 
+    triggers {
+    pollSCM('H/5 * * * *')
+    }
+
     environment {
         IMAGE = 'roshandockerdesktop/art-gallery:1.0'
     }
@@ -118,10 +122,12 @@ pipeline {
 
     }
 
+    
     post {
         always {
             bat 'if exist .docker-config rmdir /s /q .docker-config'
-            bat 'docker logout || exit 0'
+            bat 'if exist token.tmp del /f /q token.tmp'
         }
     }
+
 }
