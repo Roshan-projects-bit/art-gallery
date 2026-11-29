@@ -1,7 +1,10 @@
-
 pipeline {
     agent {
         label 'docker'
+    }
+
+    environment {
+        IMAGE = 'roshandockerdesktop/art-gallery:1.0'
     }
 
     stages {
@@ -9,12 +12,13 @@ pipeline {
             steps {
                 bat 'whoami'
                 bat 'git --version'
+                bat 'docker --version'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t roshandockerdesktop/art-gallery:1.0 .'
+                bat 'docker build -t %IMAGE% .'
             }
         }
 
@@ -30,30 +34,53 @@ pipeline {
                     powershell '''
                         $ErrorActionPreference = "Stop"
 
-                        Write-Host "Logging in to Docker Hub..."
+                        $user = $env:DOCKER_USER.Trim()
+                        $pass = $env:DOCKER_PASS.Trim()
 
-                        $env:DOCKER_PASS | docker login `
-                            --username $env:DOCKER_USER `
-                            --password-stdin
+                        # Safe diagnostics (secrets are masked, but lengths and brackets are not)
+                        Write-Host "User: [$user]  (length $($user.Length))"
+                        Write-Host "Token length: $($pass.Length)"
+                        Write-Host "Token starts with dckr_pat_: $($pass.StartsWith('dckr_pat_'))"
 
-                        if ($LASTEXITCODE -ne 0) {
-                            throw "Docker Hub login failed!"
+                        if ($user -match '@') {
+                            throw "DOCKER_USER looks like an email. Use your Docker ID instead."
                         }
 
+                        # Use an isolated docker config so the Windows credential store
+                        # and any stale login on the agent can't interfere
+                        $env:DOCKER_CONFIG = Join-Path $env:WORKSPACE ".docker-config"
+                        New-Item -ItemType Directory -Force -Path $env:DOCKER_CONFIG | Out-Null
+
+                        # Write token to a temp file with NO trailing newline
+                        $tokenFile = Join-Path $env:WORKSPACE "token.tmp"
+                        [System.IO.File]::WriteAllText($tokenFile, $pass)
+
+                        Write-Host "Logging in to Docker Hub..."
+                        cmd /c "docker login --username $user --password-stdin < `"$tokenFile`""
+                        $loginExit = $LASTEXITCODE
+                        Remove-Item $tokenFile -Force -ErrorAction SilentlyContinue
+
+                        if ($loginExit -ne 0) {
+                            throw "Docker Hub login failed!"
+                        }
                         Write-Host "Login successful!"
+
                         Write-Host "Pushing Docker image..."
-
-                        docker push roshandockerdesktop/art-gallery:1.0
-
+                        docker push $env:IMAGE
                         if ($LASTEXITCODE -ne 0) {
                             throw "Docker image push failed!"
                         }
-
                         Write-Host "Docker image pushed successfully!"
                     '''
                 }
             }
         }
+    }
 
+    post {
+        always {
+            bat 'if exist .docker-config rmdir /s /q .docker-config'
+            bat 'docker logout || exit 0'
+        }
     }
 }
