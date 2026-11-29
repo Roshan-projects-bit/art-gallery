@@ -18,6 +18,7 @@ pipeline {
             }
         }
         
+        
         stage('Push to Docker Hub') {
             steps {
                 withCredentials([
@@ -28,23 +29,23 @@ pipeline {
                     )
                 ]) {
                     powershell '''
-                        $env:DOCKER_TOKEN | docker login --username $env:DOCKER_USER --password-stdin
+                        $token = $env:DOCKER_TOKEN
+                        $token | docker login --username $env:DOCKER_USER --password-stdin
 
                         if ($LASTEXITCODE -ne 0) {
-                            exit $LASTEXITCODE
+                            throw "Docker Hub login failed"
                         }
-
-                        Write-Host "Docker Hub login successful"
 
                         docker push roshandockerdesktop/art-gallery:1.0
 
                         if ($LASTEXITCODE -ne 0) {
-                            exit $LASTEXITCODE
+                            throw "Docker image push failed"
                         }
                     '''
                 }
             }
         }
+
 
     }
 }
