@@ -4,11 +4,16 @@ pipeline {
     }
 
     stages {
-        stage('Verify Jenkins Agent') {
+        stage('Verify Agent') {
             steps {
                 bat 'whoami'
                 bat 'git --version'
-                bat 'git status --short --branch'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t roshandockerdesktop/art-gallery:1.0 .'
             }
         }
     }
