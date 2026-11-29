@@ -17,7 +17,7 @@ pipeline {
                 bat 'docker build -t roshandockerdesktop/art-gallery:1.0 .'
             }
         }        
-        stage('Diagnose Docker Credentials') {
+        stage('Compare Credential Fingerprint') {
             steps {
                 withCredentials([
                     usernamePassword(
@@ -27,12 +27,11 @@ pipeline {
                     )
                 ]) {
                     powershell '''
-                        Write-Host "Checking Docker Hub credential binding..."
+                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($env:DOCKER_TOKEN)
+                        $sha = [System.Security.Cryptography.SHA256]::Create()
+                        $hash = [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace("-", "")
 
-                        Write-Host "Username: $env:DOCKER_USER"
-                        Write-Host "Token present: $([bool]$env:DOCKER_TOKEN)"
-                        Write-Host "Token length: $($env:DOCKER_TOKEN.Length)"
-                        Write-Host "Token starts with expected prefix: $($env:DOCKER_TOKEN.StartsWith('dckr_pat_'))"
+                        Write-Host "Jenkins token fingerprint: $hash"
                     '''
                 }
             }
