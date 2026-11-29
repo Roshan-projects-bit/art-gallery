@@ -17,6 +17,7 @@ pipeline {
                 bat 'docker build -t roshandockerdesktop/art-gallery:1.0 .'
             }
         }
+        
         stage('Push to Docker Hub') {
             steps {
                 withCredentials([
@@ -26,18 +27,24 @@ pipeline {
                         passwordVariable: 'DOCKER_TOKEN'
                     )
                 ]) {
-                    bat '''
-                    @echo off
-                    echo Logging in to Docker Hub...
-                    echo %DOCKER_TOKEN% | docker login -u "%DOCKER_USER%" --password-stdin
-                    if errorlevel 1 exit /b 1
+                    powershell '''
+                        $env:DOCKER_TOKEN | docker login --username $env:DOCKER_USER --password-stdin
 
-                    echo Pushing Docker image...
-                    docker push roshandockerdesktop/art-gallery:1.0
-                    if errorlevel 1 exit /b 1
+                        if ($LASTEXITCODE -ne 0) {
+                            exit $LASTEXITCODE
+                        }
+
+                        Write-Host "Docker Hub login successful"
+
+                        docker push roshandockerdesktop/art-gallery:1.0
+
+                        if ($LASTEXITCODE -ne 0) {
+                            exit $LASTEXITCODE
+                        }
                     '''
                 }
             }
         }
+
     }
 }
