@@ -18,7 +18,7 @@ pipeline {
             }
         }
 
-        stage('Docker Hub Login') {
+        stage('Login and Push to Docker Hub') {
             steps {
                 withCredentials([
                     usernamePassword(
@@ -27,23 +27,33 @@ pipeline {
                         passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
-                    bat '''
-                        @echo off
-                        echo Logging in to Docker Hub...
+                    powershell '''
+                        $ErrorActionPreference = "Stop"
 
-                        echo %DOCKER_PASS% | docker login --username "%DOCKER_USER%" --password-stdin
+                        Write-Host "Logging in to Docker Hub..."
 
-                        if errorlevel 1 (
-                            echo Docker Hub authentication failed!
-                            exit /b 1
-                        )
+                        $env:DOCKER_PASS | docker login `
+                            --username $env:DOCKER_USER `
+                            --password-stdin
 
-                        echo Docker Hub login successful!
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Docker Hub login failed!"
+                        }
+
+                        Write-Host "Login successful!"
+                        Write-Host "Pushing Docker image..."
+
+                        docker push roshandockerdesktop/art-gallery:1.0
+
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Docker image push failed!"
+                        }
+
+                        Write-Host "Docker image pushed successfully!"
                     '''
                 }
             }
         }
-
 
     }
 }
