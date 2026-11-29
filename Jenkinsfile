@@ -17,52 +17,32 @@ pipeline {
                 bat 'docker build -t roshandockerdesktop/art-gallery:1.0 .'
             }
         }        
+
         stage('Docker Hub Login') {
             steps {
                 withCredentials([
                     usernamePassword(
-                        credentialsId: 'dockerhub-creds',
+                        credentialsId: 'dockerhub-credentials',
                         usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_TOKEN'
+                        passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
                     powershell '''
-                        $dockerPath = (Get-Command docker).Source
+                        $ErrorActionPreference = "Stop"
 
-                        $psi = New-Object System.Diagnostics.ProcessStartInfo
-                        $psi.FileName = $dockerPath
-                        $psi.Arguments = "login --username `"$env:DOCKER_USER`" --password-stdin"
-                        $psi.UseShellExecute = $false
-                        $psi.RedirectStandardInput = $true
-                        $psi.RedirectStandardOutput = $true
-                        $psi.RedirectStandardError = $true
+                        $DOCKER_PASS | docker login `
+                            -u $DOCKER_USER `
+                            --password-stdin
 
-                        $process = New-Object System.Diagnostics.Process
-                        $process.StartInfo = $psi
-
-                        [void]$process.Start()
-
-                        $process.StandardInput.WriteLine($env:DOCKER_TOKEN)
-                        $process.StandardInput.Close()
-
-                        $stdout = $process.StandardOutput.ReadToEnd()
-                        $stderr = $process.StandardError.ReadToEnd()
-
-                        $process.WaitForExit()
-
-                        if ($stdout) {
-                            Write-Host $stdout
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Docker Hub login failed!"
                         }
 
-                        if ($process.ExitCode -ne 0) {
-                            Write-Error "Docker login failed: $stderr"
-                            exit $process.ExitCode
-                        }
-
-                        Write-Host "Docker Hub login successful."
+                        Write-Host "Docker Hub login successful!"
                     '''
                 }
             }
         }
+
     }
 }
