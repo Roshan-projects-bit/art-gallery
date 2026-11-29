@@ -17,7 +17,7 @@ pipeline {
                 bat 'docker build -t roshandockerdesktop/art-gallery:1.0 .'
             }
         }        
-        stage('Compare Credential Fingerprint') {
+        stage('Docker Hub Login') {
             steps {
                 withCredentials([
                     usernamePassword(
@@ -27,11 +27,39 @@ pipeline {
                     )
                 ]) {
                     powershell '''
-                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($env:DOCKER_TOKEN)
-                        $sha = [System.Security.Cryptography.SHA256]::Create()
-                        $hash = [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace("-", "")
+                        $dockerPath = (Get-Command docker).Source
 
-                        Write-Host "Jenkins token fingerprint: $hash"
+                        $psi = New-Object System.Diagnostics.ProcessStartInfo
+                        $psi.FileName = $dockerPath
+                        $psi.Arguments = "login --username `"$env:DOCKER_USER`" --password-stdin"
+                        $psi.UseShellExecute = $false
+                        $psi.RedirectStandardInput = $true
+                        $psi.RedirectStandardOutput = $true
+                        $psi.RedirectStandardError = $true
+
+                        $process = New-Object System.Diagnostics.Process
+                        $process.StartInfo = $psi
+
+                        [void]$process.Start()
+
+                        $process.StandardInput.WriteLine($env:DOCKER_TOKEN)
+                        $process.StandardInput.Close()
+
+                        $stdout = $process.StandardOutput.ReadToEnd()
+                        $stderr = $process.StandardError.ReadToEnd()
+
+                        $process.WaitForExit()
+
+                        if ($stdout) {
+                            Write-Host $stdout
+                        }
+
+                        if ($process.ExitCode -ne 0) {
+                            Write-Error "Docker login failed: $stderr"
+                            exit $process.ExitCode
+                        }
+
+                        Write-Host "Docker Hub login successful."
                     '''
                 }
             }
