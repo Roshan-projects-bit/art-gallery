@@ -16,10 +16,8 @@ pipeline {
             steps {
                 bat 'docker build -t roshandockerdesktop/art-gallery:1.0 .'
             }
-        }
-        
-        
-        stage('Push to Docker Hub') {
+        }        
+        stage('Diagnose Docker Credentials') {
             steps {
                 withCredentials([
                     usernamePassword(
@@ -29,23 +27,15 @@ pipeline {
                     )
                 ]) {
                     powershell '''
-                        $token = $env:DOCKER_TOKEN
-                        $token | docker login --username $env:DOCKER_USER --password-stdin
+                        Write-Host "Checking Docker Hub credential binding..."
 
-                        if ($LASTEXITCODE -ne 0) {
-                            throw "Docker Hub login failed"
-                        }
-
-                        docker push roshandockerdesktop/art-gallery:1.0
-
-                        if ($LASTEXITCODE -ne 0) {
-                            throw "Docker image push failed"
-                        }
+                        Write-Host "Username: $env:DOCKER_USER"
+                        Write-Host "Token present: $([bool]$env:DOCKER_TOKEN)"
+                        Write-Host "Token length: $($env:DOCKER_TOKEN.Length)"
+                        Write-Host "Token starts with expected prefix: $($env:DOCKER_TOKEN.StartsWith('dckr_pat_'))"
                     '''
                 }
             }
         }
-
-
     }
 }
