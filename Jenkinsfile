@@ -75,6 +75,47 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy Application') {
+            steps {
+                powershell '''
+                    $ErrorActionPreference = "Stop"
+
+                    $projectPath = "D:\\AWSnCloud\\totalrevisionArt-gallery\\art-gallery"
+
+                    Write-Host "Starting deployment..."
+
+                    Set-Location $projectPath
+
+                    Write-Host "Pulling latest Docker image..."
+
+                    docker compose pull web
+
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Docker image pull failed!"
+                    }
+
+                    Write-Host "Deploying application..."
+
+                    docker compose up -d
+
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Docker Compose deployment failed!"
+                    }
+
+                    Write-Host "Checking running containers..."
+
+                    docker compose ps
+
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Container verification failed!"
+                    }
+
+                    Write-Host "Deployment completed successfully!"
+                '''
+            }
+        }
+
     }
 
     post {
