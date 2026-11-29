@@ -2,7 +2,7 @@ pipeline {
     agent {
         label 'docker'
     }
-
+    //implementation of trigger
     triggers {
     pollSCM('H/1 * * * *')
     }
