@@ -16,7 +16,7 @@ pipeline {
             steps {
                 bat 'docker build -t roshandockerdesktop/art-gallery:1.0 .'
             }
-        }        
+        }
 
         stage('Docker Hub Login') {
             steps {
@@ -30,12 +30,15 @@ pipeline {
                     powershell '''
                         $ErrorActionPreference = "Stop"
 
-                        $DOCKER_PASS | docker login `
-                            -u $DOCKER_USER `
+                        Write-Host "Logging in to Docker Hub..."
+                        Write-Host "Docker username: $env:DOCKER_USER"
+
+                        $env:DOCKER_PASS | docker login `
+                            --username $env:DOCKER_USER `
                             --password-stdin
 
                         if ($LASTEXITCODE -ne 0) {
-                            throw "Docker Hub login failed!"
+                            throw "Docker Hub authentication failed. Check Jenkins credentials."
                         }
 
                         Write-Host "Docker Hub login successful!"
