@@ -25,7 +25,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t %IMAGE% .'
+                bat 'docker build -t %IMAGE% -t %LATEST_IMAGE% .'
             }
         }
 
@@ -73,10 +73,21 @@ pipeline {
                         Write-Host "Login successful!"
 
                         Write-Host "Pushing Docker image..."
+                        Write-Host "Pushing versioned image..."
                         docker push $env:IMAGE
+
                         if ($LASTEXITCODE -ne 0) {
-                            throw "Docker image push failed!"
+                            throw "Versioned image push failed!"
                         }
+
+                        Write-Host "Pushing latest image..."
+                        docker push $env:LATEST_IMAGE
+
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Latest image push failed!"
+                        }
+
+                        Write-Host "Both Docker images pushed successfully!"
                         Write-Host "Docker image pushed successfully!"
                     '''
                 }
