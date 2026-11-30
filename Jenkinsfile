@@ -114,7 +114,26 @@ pipeline {
                     if ($LASTEXITCODE -ne 0) {
                         throw "Container verification failed!"
                     }
+                    Write-Host "Checking application health..."
+                    $healthy = $false
 
+                    for ($i = 1; $i -le 12; $i++) {
+                        try {
+                            $response = Invoke-WebRequest -Uri "http://localhost:9000" -TimeoutSec 5
+                            if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
+                                $healthy = $true
+                                break
+                            }
+                        } catch {
+                            Start-Sleep -Seconds 5
+                        }
+                    }
+
+                    if (-not $healthy) {
+                        throw "Application health check failed at http://localhost:9000"
+                    }
+
+                    Write-Host "Application health check passed!"
                     Write-Host "Deployment completed successfully!"
                 '''
             }
