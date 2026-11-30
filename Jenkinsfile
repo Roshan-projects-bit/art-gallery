@@ -8,7 +8,10 @@ pipeline {
     }
 
     environment {
-        IMAGE = 'roshandockerdesktop/art-gallery:1.0'
+    IMAGE_NAME = 'roshandockerdesktop/art-gallery'
+    IMAGE_TAG = "${BUILD_NUMBER}"
+    IMAGE = "${IMAGE_NAME}:${IMAGE_TAG}"
+    LATEST_IMAGE = "${IMAGE_NAME}:latest"
     }
 
     stages {
