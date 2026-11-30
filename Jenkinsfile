@@ -8,10 +8,7 @@ pipeline {
     }
 
     environment {
-    IMAGE_NAME = 'roshandockerdesktop/art-gallery'
-    IMAGE_TAG = "${BUILD_NUMBER}"
-    IMAGE = "${IMAGE_NAME}:${IMAGE_TAG}"
-    LATEST_IMAGE = "${IMAGE_NAME}:latest"
+        IMAGE = 'roshandockerdesktop/art-gallery:1.0'
     }
 
     stages {
@@ -25,7 +22,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t %IMAGE% -t %LATEST_IMAGE% .'
+                bat 'docker build -t %IMAGE% .'
             }
         }
 
@@ -43,6 +40,11 @@ pipeline {
 
                         $user = $env:DOCKER_USER.Trim()
                         $pass = $env:DOCKER_PASS.Trim()
+
+                        # Safe diagnostics (secrets are masked, but lengths and brackets are not)
+                        Write-Host "User: [$user]  (length $($user.Length))"
+                        Write-Host "Token length: $($pass.Length)"
+                        Write-Host "Token starts with dckr_pat_: $($pass.StartsWith('dckr_pat_'))"
 
                         if ($user -match '@') {
                             throw "DOCKER_USER looks like an email. Use your Docker ID instead."
@@ -68,21 +70,10 @@ pipeline {
                         Write-Host "Login successful!"
 
                         Write-Host "Pushing Docker image..."
-                        Write-Host "Pushing versioned image..."
                         docker push $env:IMAGE
-
                         if ($LASTEXITCODE -ne 0) {
-                            throw "Versioned image push failed!"
+                            throw "Docker image push failed!"
                         }
-
-                        Write-Host "Pushing latest image..."
-                        docker push $env:LATEST_IMAGE
-
-                        if ($LASTEXITCODE -ne 0) {
-                            throw "Latest image push failed!"
-                        }
-
-                        Write-Host "Both Docker images pushed successfully!"
                         Write-Host "Docker image pushed successfully!"
                     '''
                 }
@@ -99,9 +90,6 @@ pipeline {
                     Write-Host "Starting deployment..."
 
                     Set-Location $projectPath
-
-                    $env:IMAGE_TAG = $env:BUILD_NUMBER
-                    Write-Host "Deploying image version: $env:IMAGE_TAG"
 
                     Write-Host "Pulling latest Docker image..."
 
@@ -126,30 +114,30 @@ pipeline {
                     if ($LASTEXITCODE -ne 0) {
                         throw "Container verification failed!"
                     }
-                    Write-Host "Checking application health..."
-                    $healthy = $false
+                Write-Host "Checking application health..."
+                $healthy = $false
 
-                    for ($i = 1; $i -le 24; $i++) {
-                        try {
-                            $response = Invoke-WebRequest -Uri "http://localhost:9000" `
-                                -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
+                for ($i = 1; $i -le 24; $i++) {
+                    try {
+                        $response = Invoke-WebRequest -Uri "http://localhost:9000" `
+                            -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
 
-                            if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
-                                $healthy = $true
-                                break
-                            }
-                        } catch {
-                            Write-Host "Health check attempt $i failed: $($_.Exception.Message)"
+                        if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
+                            $healthy = $true
+                            break
                         }
-
-                        Start-Sleep -Seconds 5
+                    } catch {
+                        Write-Host "Health check attempt $i failed: $($_.Exception.Message)"
                     }
 
-                    if (-not $healthy) {
-                        throw "Application health check failed at http://localhost:9000"
-                    }
+                    Start-Sleep -Seconds 5
+                }
 
-                    Write-Host "Application health check passed!"
+                if (-not $healthy) {
+                    throw "Application health check failed at http://localhost:9000"
+                }
+
+                Write-Host "Application health check passed!"
                     Write-Host "Deployment completed successfully!"
                 '''
             }
