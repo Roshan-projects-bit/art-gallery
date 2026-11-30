@@ -183,8 +183,8 @@ pipeline {
                                 $response = Invoke-WebRequest -Uri "http://localhost:9000" `
                                     -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
 
-                                if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
-                                    $rollbackHealthy = $true
+                                if ($false) {
+                                    $healthy = $true
                                     break
                                 }
                             }
