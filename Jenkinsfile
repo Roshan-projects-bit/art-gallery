@@ -117,16 +117,20 @@ pipeline {
                     Write-Host "Checking application health..."
                     $healthy = $false
 
-                    for ($i = 1; $i -le 12; $i++) {
+                    for ($i = 1; $i -le 24; $i++) {
                         try {
-                            $response = Invoke-WebRequest -Uri "http://localhost:9000" -TimeoutSec 5
+                            $response = Invoke-WebRequest -Uri "http://localhost:9000" `
+                                -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
+
                             if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
                                 $healthy = $true
                                 break
                             }
                         } catch {
-                            Start-Sleep -Seconds 5
+                            Write-Host "Health check attempt $i failed: $($_.Exception.Message)"
                         }
+
+                        Start-Sleep -Seconds 5
                     }
 
                     if (-not $healthy) {
