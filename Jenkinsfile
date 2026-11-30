@@ -44,11 +44,6 @@ pipeline {
                         $user = $env:DOCKER_USER.Trim()
                         $pass = $env:DOCKER_PASS.Trim()
 
-                        # Safe diagnostics (secrets are masked, but lengths and brackets are not)
-                        Write-Host "User: [$user]  (length $($user.Length))"
-                        Write-Host "Token length: $($pass.Length)"
-                        Write-Host "Token starts with dckr_pat_: $($pass.StartsWith('dckr_pat_'))"
-
                         if ($user -match '@') {
                             throw "DOCKER_USER looks like an email. Use your Docker ID instead."
                         }
@@ -91,70 +86,124 @@ pipeline {
                 }
             }
         }
-
         stage('Deploy Application') {
             steps {
                 powershell '''
                     $ErrorActionPreference = "Stop"
 
                     $projectPath = "D:\\AWSnCloud\\totalrevisionArt-gallery\\art-gallery"
-
-                    Write-Host "Starting deployment..."
-
                     Set-Location $projectPath
 
+                    # Detect currently deployed version
+                    $containerId = docker compose ps -q web
+
+                    if ($LASTEXITCODE -ne 0 -or -not $containerId) {
+                        throw "Could not find the currently running web container."
+                    }
+
+                    $previousImage = docker inspect --format '{{.Config.Image}}' $containerId
+
+                    if ($LASTEXITCODE -ne 0 -or $previousImage -notmatch '^roshandockerdesktop/art-gallery:(.+)$') {
+                        throw "Could not identify the previous image version."
+                    }
+
+                    $previousTag = $Matches[1]
+
+                    Write-Host "Previous version: $previousTag"
+
+                    # Select new version
                     $env:IMAGE_TAG = $env:BUILD_NUMBER
 
-                    Write-Host "Deploying image version: $env:IMAGE_TAG"
+                    Write-Host "New version: $env:IMAGE_TAG"
 
-                    Write-Host "Pulling latest Docker image..."
-
-                    docker compose pull web
-
-                    if ($LASTEXITCODE -ne 0) {
-                        throw "Docker image pull failed!"
-                    }
-
-                    Write-Host "Deploying application..."
-
-                    docker compose up -d
-
-                    if ($LASTEXITCODE -ne 0) {
-                        throw "Docker Compose deployment failed!"
-                    }
-
-                    Write-Host "Checking running containers..."
-
-                    docker compose ps
-
-                    if ($LASTEXITCODE -ne 0) {
-                        throw "Container verification failed!"
-                    }
-                Write-Host "Checking application health..."
-                $healthy = $false
-
-                for ($i = 1; $i -le 24; $i++) {
                     try {
-                        $response = Invoke-WebRequest -Uri "http://localhost:9000" `
-                            -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
+                        # Pull new image
+                        docker compose pull web
 
-                        if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
-                            $healthy = $true
-                            break
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "New image pull failed!"
                         }
-                    } catch {
-                        Write-Host "Health check attempt $i failed: $($_.Exception.Message)"
+
+                        # Deploy new version
+                        docker compose up -d web
+
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "New deployment failed!"
+                        }
+
+                        # Health check
+                        Write-Host "Checking application health..."
+
+                        $healthy = $false
+
+                        for ($i = 1; $i -le 24; $i++) {
+                            try {
+                                $response = Invoke-WebRequest -Uri "http://localhost:9000" `
+                                    -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
+
+                                if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
+                                    $healthy = $true
+                                    break
+                                }
+                            }
+                            catch {
+                                Write-Host "Health check attempt $i failed."
+                            }
+
+                            Start-Sleep -Seconds 5
+                        }
+
+                        if (-not $healthy) {
+                            throw "New application version failed health check!"
+                        }
+
+                        Write-Host "New deployment successful!"
+                        Write-Host "Running version: $env:IMAGE_TAG"
                     }
+                    catch {
+                        $deploymentError = $_.Exception.Message
 
-                    Start-Sleep -Seconds 5
-                }
+                        Write-Warning "Deployment failed: $deploymentError"
+                        Write-Host "Starting automatic rollback..."
 
-                if (-not $healthy) {
-                    throw "Application health check failed at http://localhost:9000"
-                }
+                        # Restore previous image
+                        $env:IMAGE_TAG = $previousTag
 
-                Write-Host "Application health check passed!"
-                    Write-Host "Deployment completed successfully!"
+                        docker compose up -d web
+
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Automatic rollback failed! Previous version: $previousTag"
+                        }
+
+                        # Verify rollback
+                        $rollbackHealthy = $false
+
+                        for ($i = 1; $i -le 24; $i++) {
+                            try {
+                                $response = Invoke-WebRequest -Uri "http://localhost:9000" `
+                                    -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
+
+                                if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
+                                    $rollbackHealthy = $true
+                                    break
+                                }
+                            }
+                            catch {
+                                Write-Host "Rollback health check attempt $i failed."
+                            }
+
+                            Start-Sleep -Seconds 5
+                        }
+
+                        if (-not $rollbackHealthy) {
+                            throw "Rollback deployment is unhealthy. Previous version: $previousTag"
+                        }
+
+                        Write-Host "Rollback successful!"
+                        Write-Host "Restored version: $previousTag"
+
+                        throw "New deployment failed. Previous version restored successfully."
+                    }
                 '''
             }
         }
