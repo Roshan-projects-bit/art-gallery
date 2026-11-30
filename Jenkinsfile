@@ -182,18 +182,24 @@ pipeline {
                         # Verify rollback
                         $rollbackHealthy = $false
 
-                        for ($i = 1; $i -le 24; $i++) {
-                            try {
-                                $response = Invoke-WebRequest -Uri "http://localhost:9000" `
-                                    -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
+                        Write-Host "Waiting for restored application..."
 
-                                if ($false) {
-                                    $healthy = $true
+                        for ($i = 1; $i -le 36; $i++) {
+                            try {
+                                $response = Invoke-WebRequest `
+                                    -Uri "http://localhost:9000" `
+                                    -TimeoutSec 10 `
+                                    -UseBasicParsing `
+                                    -ErrorAction Stop
+
+                                if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
+                                    $rollbackHealthy = $true
+                                    Write-Host "Rollback health check passed! HTTP $($response.StatusCode)"
                                     break
                                 }
                             }
                             catch {
-                                Write-Host "Rollback health check attempt $i failed."
+                                Write-Host "Rollback health check attempt $i failed: $($_.Exception.Message)"
                             }
 
                             Start-Sleep -Seconds 5
@@ -202,6 +208,8 @@ pipeline {
                         if (-not $rollbackHealthy) {
                             throw "Rollback deployment is unhealthy. Previous version: $previousTag"
                         }
+
+                        
 
                         Write-Host "Rollback successful!"
                         Write-Host "Restored version: $previousTag"
