@@ -157,8 +157,6 @@ pipeline {
                             throw "New application version failed health check!"
                         }
 
-                        throw "TEST ONLY: Simulating deployment failure to test rollback."
-
                         Write-Host "New deployment successful!"
 
                         Write-Host "New deployment successful!"
