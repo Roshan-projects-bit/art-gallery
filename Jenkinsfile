@@ -8,7 +8,10 @@ pipeline {
     }
 
     environment {
-        IMAGE = 'roshandockerdesktop/art-gallery:1.0'
+    IMAGE_NAME = 'roshandockerdesktop/art-gallery'
+    IMAGE_TAG = "${BUILD_NUMBER}"
+    IMAGE = "${IMAGE_NAME}:${IMAGE_TAG}"
+    LATEST_IMAGE = "${IMAGE_NAME}:latest"
     }
 
     stages {
@@ -22,7 +25,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t %IMAGE% .'
+                bat 'docker build -t %IMAGE% -t %LATEST_IMAGE% .'
             }
         }
 
@@ -69,12 +72,21 @@ pipeline {
                         }
                         Write-Host "Login successful!"
 
-                        Write-Host "Pushing Docker image..."
+                        Write-Host "Pushing versioned image..."
                         docker push $env:IMAGE
+
                         if ($LASTEXITCODE -ne 0) {
-                            throw "Docker image push failed!"
+                            throw "Versioned image push failed!"
                         }
-                        Write-Host "Docker image pushed successfully!"
+
+                        Write-Host "Pushing latest image..."
+                        docker push $env:LATEST_IMAGE
+
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "Latest image push failed!"
+                        }
+
+                        Write-Host "Both images pushed successfully!"
                     '''
                 }
             }
@@ -90,6 +102,10 @@ pipeline {
                     Write-Host "Starting deployment..."
 
                     Set-Location $projectPath
+
+                    $env:IMAGE_TAG = $env:BUILD_NUMBER
+
+                    Write-Host "Deploying image version: $env:IMAGE_TAG"
 
                     Write-Host "Pulling latest Docker image..."
 
