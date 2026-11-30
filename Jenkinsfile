@@ -44,11 +44,6 @@ pipeline {
                         $user = $env:DOCKER_USER.Trim()
                         $pass = $env:DOCKER_PASS.Trim()
 
-                        # Safe diagnostics (secrets are masked, but lengths and brackets are not)
-                        Write-Host "User: [$user]  (length $($user.Length))"
-                        Write-Host "Token length: $($pass.Length)"
-                        Write-Host "Token starts with dckr_pat_: $($pass.StartsWith('dckr_pat_'))"
-
                         if ($user -match '@') {
                             throw "DOCKER_USER looks like an email. Use your Docker ID instead."
                         }
@@ -104,6 +99,9 @@ pipeline {
                     Write-Host "Starting deployment..."
 
                     Set-Location $projectPath
+
+                    $env:IMAGE_TAG = $env:BUILD_NUMBER
+                    Write-Host "Deploying image version: $env:IMAGE_TAG"
 
                     Write-Host "Pulling latest Docker image..."
 
