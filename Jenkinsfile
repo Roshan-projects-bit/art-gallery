@@ -51,26 +51,30 @@ pipeline {
                         $pass = $env:DOCKER_PASS.Trim()
 
                         if ($user -match '@') {
-                            throw "Use your Docker Hub ID, not your email."
+                            throw "DOCKER_USER looks like an email. Use your Docker ID instead."
                         }
 
                         # Isolated Docker configuration
                         $env:DOCKER_CONFIG = Join-Path $env:WORKSPACE ".docker-config"
+                        New-Item -ItemType Directory -Force -Path $env:DOCKER_CONFIG | Out-Null
 
-                        New-Item -ItemType Directory -Force `
-                            -Path $env:DOCKER_CONFIG | Out-Null
+                        # Write token to a temporary file with NO trailing newline
+                        $tokenFile = Join-Path $env:WORKSPACE "token.tmp"
+                        [System.IO.File]::WriteAllText($tokenFile, $pass)
 
                         Write-Host "Logging in to Docker Hub..."
 
-                        $pass | docker login `
-                            --username $user `
-                            --password-stdin
+                        cmd /c "docker login --username $user --password-stdin < `"$tokenFile`""
 
-                        if ($LASTEXITCODE -ne 0) {
+                        $loginExit = $LASTEXITCODE
+
+                        Remove-Item $tokenFile -Force -ErrorAction SilentlyContinue
+
+                        if ($loginExit -ne 0) {
                             throw "Docker Hub login failed!"
                         }
 
-                        Write-Host "Docker Hub login successful!"
+                        Write-Host "Login successful!"
 
                         Write-Host "Pushing versioned image..."
 
@@ -100,27 +104,23 @@ pipeline {
                     $ErrorActionPreference = "Stop"
 
                     $projectPath = "D:\\AWSnCloud\\totalrevisionArt-gallery\\art-gallery"
-
                     Set-Location $projectPath
 
-                    # Set the new image version
+                    # Set new image version
                     $env:IMAGE_NAME = "roshandockerdesktop/art-gallery"
                     $env:IMAGE_TAG = $env:BUILD_NUMBER
 
-                    # Detect currently deployed container
+                    # Detect currently deployed version
                     $containerId = docker compose ps -q web
 
                     if ($LASTEXITCODE -ne 0 -or -not $containerId) {
-                        throw "No running web container found. Cannot perform rollback."
+                        throw "Could not find the currently running web container."
                     }
 
-                    # Identify previous version
-                    $previousImage = docker inspect `
-                        --format '{{.Config.Image}}' $containerId
+                    $previousImage = docker inspect --format '{{.Config.Image}}' $containerId
 
-                    if ($LASTEXITCODE -ne 0 -or
-                        $previousImage -notmatch '^roshandockerdesktop/art-gallery:(.+)$') {
-                        throw "Could not identify previous image version."
+                    if ($LASTEXITCODE -ne 0 -or $previousImage -notmatch '^roshandockerdesktop/art-gallery:(.+)$') {
+                        throw "Could not identify the previous image version."
                     }
 
                     $previousTag = $Matches[1]
@@ -130,7 +130,7 @@ pipeline {
 
                     try {
 
-                        # Pull new Docker image
+                        # Pull new image
                         Write-Host "Pulling new image..."
 
                         docker compose pull web
@@ -148,27 +148,19 @@ pipeline {
                             throw "New deployment failed!"
                         }
 
-                        # Application health check
+                        # Health check
                         Write-Host "Checking application health..."
 
                         $healthy = $false
 
                         for ($i = 1; $i -le 24; $i++) {
-
                             try {
-                                $response = Invoke-WebRequest `
-                                    -Uri "http://localhost:9000" `
-                                    -TimeoutSec 5 `
-                                    -UseBasicParsing `
-                                    -ErrorAction Stop
+                                $response = Invoke-WebRequest -Uri "http://localhost:9000" `
+                                    -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
 
-                                if ($response.StatusCode -ge 200 -and
-                                    $response.StatusCode -lt 400) {
-
+                                if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
                                     $healthy = $true
-
                                     Write-Host "Health check passed! HTTP $($response.StatusCode)"
-
                                     break
                                 }
                             }
@@ -180,39 +172,33 @@ pipeline {
                         }
 
                         if (-not $healthy) {
-                            throw "New application failed health check!"
+                            throw "New application version failed health check!"
                         }
 
-                        Write-Host "Deployment successful!"
+                        Write-Host "New deployment successful!"
                         Write-Host "Running version: $env:IMAGE_TAG"
-
                     }
                     catch {
-
                         $deploymentError = $_.Exception.Message
 
                         Write-Warning "Deployment failed: $deploymentError"
-
                         Write-Host "Starting automatic rollback..."
 
                         # Restore previous image
                         $env:IMAGE_TAG = $previousTag
 
-                        Write-Host "Restoring version: $previousTag"
-
                         docker compose up -d web
 
                         if ($LASTEXITCODE -ne 0) {
-                            throw "Automatic rollback failed!"
+                            throw "Automatic rollback failed! Previous version: $previousTag"
                         }
 
                         # Verify rollback
                         $rollbackHealthy = $false
 
-                        Write-Host "Checking restored application..."
+                        Write-Host "Waiting for restored application..."
 
                         for ($i = 1; $i -le 36; $i++) {
-
                             try {
                                 $response = Invoke-WebRequest `
                                     -Uri "http://localhost:9000" `
@@ -220,25 +206,21 @@ pipeline {
                                     -UseBasicParsing `
                                     -ErrorAction Stop
 
-                                if ($response.StatusCode -ge 200 -and
-                                    $response.StatusCode -lt 400) {
-
+                                if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) {
                                     $rollbackHealthy = $true
-
                                     Write-Host "Rollback health check passed! HTTP $($response.StatusCode)"
-
                                     break
                                 }
                             }
                             catch {
-                                Write-Host "Rollback attempt $i failed."
+                                Write-Host "Rollback health check attempt $i failed."
                             }
 
                             Start-Sleep -Seconds 5
                         }
 
                         if (-not $rollbackHealthy) {
-                            throw "Rollback deployment is unhealthy!"
+                            throw "Rollback deployment is unhealthy. Previous version: $previousTag"
                         }
 
                         Write-Host "Rollback successful!"
@@ -254,6 +236,7 @@ pipeline {
     post {
         always {
             bat 'if exist .docker-config rmdir /s /q .docker-config'
+            bat 'if exist token.tmp del /f /q token.tmp'
         }
     }
 }
