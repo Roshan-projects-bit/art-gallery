@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS artworks (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (artist_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (category_id) REFERENCES categories(id) ON SET NULL
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- ============================================
@@ -78,9 +78,9 @@ CREATE TABLE IF NOT EXISTS orders (
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE SET NULL,
-    FOREIGN KEY (artwork_id) REFERENCES artworks(id) ON DELETE SET NULL,
-    FOREIGN KEY (artist_id) REFERENCES users(id) ON DELETE SET NULL
+    FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (artwork_id) REFERENCES artworks(id) ON DELETE RESTRICT,
+    FOREIGN KEY (artist_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ============================================
@@ -168,7 +168,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     reference VARCHAR(100),
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
@@ -185,7 +185,7 @@ CREATE TABLE IF NOT EXISTS withdrawal_requests (
     admin_note TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (artist_id) REFERENCES users(id) ON DELETE SET NULL
+    FOREIGN KEY (artist_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ============================================
@@ -265,3 +265,5 @@ INSERT INTO users (name, email, password, role, status) VALUES
 -- NOTE: Default test password for all accounts is 'password' (Laravel default hash shown above)
 -- For production, change passwords immediately.
 -- To use: admin@artgallery.com / password | artist@artgallery.com / password | customer@artgallery.com / password
+
+
